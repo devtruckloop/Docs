@@ -1,0 +1,2244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TruckLoop Road Intel Developer Docs</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #15201c;
+      --muted: #65726d;
+      --soft: #f6f8f5;
+      --surface: #ffffff;
+      --line: #dbe2dc;
+      --line-strong: #bbc9c0;
+      --nav: #10231d;
+      --accent: #1f7a5a;
+      --accent-deep: #11563e;
+      --warn: #a45b18;
+      --danger: #a5362e;
+      --info: #2b657a;
+      --code: #10231d;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--surface);
+      line-height: 1.58;
+    }
+
+    a { color: var(--accent-deep); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 20px;
+      background: var(--nav);
+      color: #e7f0eb;
+      overflow: auto;
+    }
+
+    .brand {
+      display: grid;
+      gap: 8px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+    }
+
+    .brand strong {
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .brand span {
+      color: #b7c8c0;
+      font-size: 13px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 4px;
+      margin-top: 22px;
+    }
+
+    .nav a {
+      color: #d6e5de;
+      text-decoration: none;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+    }
+
+    .nav a:hover,
+    .nav a:focus {
+      background: rgba(255,255,255,0.1);
+      outline: none;
+    }
+
+    main {
+      min-width: 0;
+    }
+
+    .hero {
+      background: #eef5f0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-inner,
+    .content {
+      width: min(1120px, calc(100% - 56px));
+      margin: 0 auto;
+    }
+
+    .hero-inner {
+      padding: 52px 0 42px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .eyebrow {
+      margin: 0;
+      color: var(--accent-deep);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 900px;
+      font-size: clamp(38px, 6vw, 72px);
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      max-width: 820px;
+      margin: 0;
+      color: #3f514a;
+      font-size: 18px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid var(--accent);
+    }
+
+    .button.primary {
+      color: #fff;
+      background: var(--accent);
+    }
+
+    .button.secondary {
+      color: var(--accent-deep);
+      background: #fff;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .meta-item {
+      min-height: 102px;
+      padding: 16px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .meta-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    .meta-item strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    .content {
+      padding: 44px 0 80px;
+    }
+
+    section {
+      padding: 34px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    section:first-child { padding-top: 0; }
+
+    h2 {
+      margin: 0 0 18px;
+      font-size: clamp(27px, 3vw, 38px);
+      line-height: 1.16;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 26px 0 12px;
+      font-size: 22px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    h4 {
+      margin: 22px 0 10px;
+      font-size: 17px;
+      letter-spacing: 0;
+    }
+
+    p { margin: 0 0 14px; }
+
+    .lead {
+      max-width: 850px;
+      color: #3f514a;
+      font-size: 18px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .card {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    .card h3 {
+      margin-top: 0;
+      font-size: 19px;
+    }
+
+    .card p:last-child { margin-bottom: 0; }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 4px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      border-radius: 999px;
+      padding: 5px 10px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      color: #34443e;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .callout {
+      margin: 18px 0;
+      padding: 18px;
+      border-left: 5px solid var(--accent);
+      border-radius: 8px;
+      background: #f1f7f3;
+    }
+
+    .callout.warn {
+      border-left-color: var(--warn);
+      background: #fff7ec;
+    }
+
+    .callout.danger {
+      border-left-color: var(--danger);
+      background: #fff2ef;
+    }
+
+    .flow {
+      display: grid;
+      gap: 8px;
+      margin: 18px 0;
+    }
+
+    .flow div {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .flow span {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    pre {
+      overflow: auto;
+      margin: 16px 0;
+      padding: 16px;
+      border-radius: 8px;
+      background: var(--code);
+      color: #e5f2ec;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: .92em;
+    }
+
+    p code,
+    li code,
+    td code {
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: #edf3ef;
+      color: #143a2b;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      background: #fff;
+    }
+
+    th,
+    td {
+      padding: 12px 13px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      background: var(--soft);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: #42524c;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    ul,
+    ol {
+      padding-left: 22px;
+      margin: 0 0 16px;
+    }
+
+    li { margin: 6px 0; }
+
+    .source-guide {
+      display: grid;
+      gap: 10px;
+    }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    summary {
+      cursor: pointer;
+      padding: 16px 18px;
+      font-weight: 800;
+      color: var(--accent-deep);
+    }
+
+    .appendix-body {
+      padding: 0 18px 24px;
+      border-top: 1px solid var(--line);
+    }
+
+    .appendix-body h2,
+    .appendix-body h3 {
+      scroll-margin-top: 18px;
+    }
+
+    .footer-note {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+      }
+      .nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .meta-grid,
+      .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hero-inner,
+      .content {
+        width: min(100% - 32px, 1120px);
+      }
+      .nav,
+      .meta-grid,
+      .cards {
+        grid-template-columns: 1fr;
+      }
+      .hero-inner {
+        padding-top: 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <strong>TruckLoop Road Intel</strong>
+        <span>Developer implementation docs generated from <code>Truckloop Implimentation.md</code>.</span>
+      </div>
+      <nav class="nav" aria-label="Page sections">
+        <a href="#scope">Approved Scope</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#providers">Providers</a>
+        <a href="#api-contract">API Contract</a>
+        <a href="#data-model">Data Model</a>
+        <a href="#confidence">Confidence</a>
+        <a href="#mobile-ui">Mobile UI</a>
+        <a href="#implementation-plan">Implementation Plan</a>
+        <a href="#acceptance">Acceptance</a>
+        <a href="#source-guide">Source Guide</a>
+      </nav>
+    </aside>
+    <main>
+      <header class="hero">
+        <div class="hero-inner">
+          <p class="eyebrow">Developer Docs</p>
+          <h1>Build TruckLoop Road Intel as a route-based alert system.</h1>
+          <p>Use HERE for the route. Layer parking availability, stop safety signals, and weigh station reports near that route. Return one clean alert feed to the mobile app with source, freshness, confidence, and driver-friendly copy.</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#implementation-plan">Start implementation</a>
+            <a class="button secondary" href="#source-guide">Open full guide</a>
+          </div>
+          <div class="meta-grid" aria-label="Document metadata">
+            <div class="meta-item"><span>Source</span><strong>Implementation guide</strong></div>
+            <div class="meta-item"><span>Generated</span><strong>May 17, 2026</strong></div>
+            <div class="meta-item"><span>Primary endpoint</span><strong><code>POST /api/road-intel/route</code></strong></div>
+            <div class="meta-item"><span>Launch scope</span><strong>Parking, safety, weigh stations</strong></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="content">
+        <section id="scope">
+          <h2>Approved Scope</h2>
+          <p class="lead">The final approved Road Intel launch scope is intentionally smaller than the larger research guide. For the first build, do not rebuild navigation, fuel, live road closures, bridge clearance routing, or legal bypass workflows.</p>
+          <div class="cards">
+            <article class="card">
+              <h3>Parking availability</h3>
+              <p>Show whether truck parking is likely available near the HERE route using TPIMS where available and driver confirmation where official data is missing.</p>
+            </article>
+            <article class="card">
+              <h3>Safety risk alerts</h3>
+              <p>Warn about higher-risk areas near planned stops using neutral language, CrimeoMeter risk signals, and TruckLoop driver feedback.</p>
+            </article>
+            <article class="card">
+              <h3>Weigh station reports</h3>
+              <p>Show weigh stations ahead and recent driver-reported delays. Do not provide bypass approval unless a future legal provider integration gives that instruction.</p>
+            </article>
+          </div>
+          <div class="callout danger">
+            <strong>Do not claim certainty.</strong> Avoid phrases like guaranteed parking, officially closed, bypass approved, 100% safe route, or safe neighborhood. Every alert needs source, timestamp, confidence, and fallback behavior.
+          </div>
+        </section>
+
+        <section id="architecture">
+          <h2>Architecture</h2>
+          <p class="lead">TruckLoop already uses HERE. Road Intel sits beside the navigation stack as a backend intelligence layer that checks what matters along the route and returns a normalized alert list.</p>
+          <div class="flow">
+            <div><span>1</span><strong>Driver creates route in HERE</strong></div>
+            <div><span>2</span><strong>Backend receives HERE flexible polyline and current location</strong></div>
+            <div><span>3</span><strong>Backend builds search corridors around the route and planned stops</strong></div>
+            <div><span>4</span><strong>Providers query parking, safety, and weigh station data</strong></div>
+            <div><span>5</span><strong>Alerts are normalized, scored, deduped, and returned to the mobile app</strong></div>
+          </div>
+          <pre><code>POST /api/road-intel/route
+  -> ParkingAvailabilityProvider
+  -> SafetyRiskProvider
+  -> WeighStationProvider
+  -> RoadIntelAlert[]</code></pre>
+        </section>
+
+        <section id="providers">
+          <h2>Providers</h2>
+          <div class="cards">
+            <article class="card">
+              <h3>ParkingAvailabilityProvider</h3>
+              <p><strong>Input:</strong> HERE route polyline, corridor miles, current driver location.</p>
+              <p><strong>Data:</strong> TPIMS dynamic/static feeds where supported, plus driver confirmations.</p>
+              <p><strong>Rules:</strong> 15+ spaces good, 5-14 limited, 1-4 critical, 0 full, older than 10 minutes stale.</p>
+            </article>
+            <article class="card">
+              <h3>SafetyRiskProvider</h3>
+              <p><strong>Input:</strong> planned stops, radius, lookback window.</p>
+              <p><strong>Data:</strong> CrimeoMeter incident/stats APIs and driver safety reports.</p>
+              <p><strong>Rules:</strong> use neutral product language and show only meaningful medium/high risk near stops.</p>
+            </article>
+            <article class="card">
+              <h3>WeighStationProvider</h3>
+              <p><strong>Input:</strong> HERE route polyline, 100-mile lookahead, current location.</p>
+              <p><strong>Data:</strong> static station locations and driver-reported open/closed/delay status.</p>
+              <p><strong>Rules:</strong> show delays and reminders, but never tell a driver to bypass without official enrolled-provider instruction.</p>
+            </article>
+          </div>
+          <div class="tag-row" aria-label="Provider output limits">
+            <span class="tag">Parking: next 3 useful options</span>
+            <span class="tag">Safety: medium/high near stops</span>
+            <span class="tag">Weigh stations: next 1-3 ahead</span>
+          </div>
+        </section>
+
+        <section id="api-contract">
+          <h2>API Contract</h2>
+          <p>Build one route-level endpoint. The mobile app should not care whether an alert came from TPIMS, CrimeoMeter, a static station table, or a driver report.</p>
+          <pre><code>{
+  "driver_id": "uuid",
+  "route_id": "uuid",
+  "route_polyline": "HERE flexible polyline",
+  "current_location": {
+    "lat": 0,
+    "lon": 0
+  },
+  "planned_stops": [
+    {
+      "name": "Truck Stop Name",
+      "lat": 0,
+      "lon": 0
+    }
+  ]
+}</code></pre>
+          <pre><code>{
+  "route_id": "uuid",
+  "generated_at": "2026-05-15T12:30:00Z",
+  "alerts": [
+    {
+      "id": "uuid",
+      "type": "parking | safety | weigh_station",
+      "title": "Parking available ahead",
+      "message": "8 spaces reported available. Updated 5 minutes ago.",
+      "severity": "info | warning | high",
+      "confidence": "low | medium | high",
+      "source": "TPIMS",
+      "source_timestamp": "2026-05-15T12:25:00Z",
+      "expires_at": "2026-05-15T12:35:00Z"
+    }
+  ]
+}</code></pre>
+        </section>
+
+        <section id="data-model">
+          <h2>Data Model</h2>
+          <p class="lead">Use a small normalized Road Intel model for launch. The larger bridge, closure, and safety-overlay schemas from the implementation guide are preserved in the appendix for later phases.</p>
+          <pre><code>CREATE TABLE road_intel_locations (
+  id UUID PRIMARY KEY,
+  name TEXT NOT NULL,
+  type TEXT NOT NULL, -- parking, safety_zone, weigh_station
+  latitude DOUBLE PRECISION NOT NULL,
+  longitude DOUBLE PRECISION NOT NULL,
+  highway TEXT,
+  direction TEXT,
+  state TEXT,
+  source TEXT,
+  source_location_id TEXT,
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE road_intel_events (
+  id UUID PRIMARY KEY,
+  location_id UUID REFERENCES road_intel_locations(id),
+  type TEXT NOT NULL, -- parking, safety, weigh_station
+  title TEXT NOT NULL,
+  message TEXT NOT NULL,
+  severity TEXT NOT NULL, -- info, warning, high
+  confidence TEXT NOT NULL, -- low, medium, high
+  source TEXT NOT NULL,
+  source_timestamp TIMESTAMP,
+  expires_at TIMESTAMP,
+  payload JSONB,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE driver_confirmations (
+  id UUID PRIMARY KEY,
+  driver_id UUID,
+  location_id UUID REFERENCES road_intel_locations(id),
+  confirmation_type TEXT NOT NULL,
+  status TEXT NOT NULL,
+  notes TEXT,
+  created_at TIMESTAMP DEFAULT NOW()
+);</code></pre>
+        </section>
+
+        <section id="confidence">
+          <h2>Confidence And Cache Rules</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Module</th><th>Cache duration</th><th>Stale rule</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>TPIMS parking</td><td>2-5 minutes</td><td>Mark stale after 10 minutes</td></tr>
+                <tr><td>Driver parking reports</td><td>Immediate</td><td>Expire confidence after 30 minutes</td></tr>
+                <tr><td>CrimeoMeter incident data</td><td>24 hours</td><td>Refresh daily or when route is created</td></tr>
+                <tr><td>Driver safety reports</td><td>Immediate</td><td>Reduce confidence after 7 days</td></tr>
+                <tr><td>Weigh station driver reports</td><td>5-15 minutes</td><td>Mark stale after 30 minutes</td></tr>
+                <tr><td>Static weigh station locations</td><td>30 days</td><td>Refresh monthly</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout">
+            <strong>High confidence</strong> means fresh official/provider data and/or multiple recent driver confirmations. <strong>Medium</strong> means useful but incomplete. <strong>Low</strong> means old, conflicting, or single-report data.
+          </div>
+        </section>
+
+        <section id="mobile-ui">
+          <h2>Mobile UI</h2>
+          <p>Build one reusable <code>RoadIntelCard</code> with type, title, message, severity, confidence, source, last updated, driver confirmation, and actions.</p>
+          <div class="cards">
+            <article class="card">
+              <h3>Parking Ahead</h3>
+              <p>8 spaces available. Official feed updated 5 minutes ago. Confirmed by 2 drivers.</p>
+            </article>
+            <article class="card">
+              <h3>Safety Note</h3>
+              <p>Higher theft reports near this stop. Drivers recommend caution overnight. Safer stop available 12 miles ahead.</p>
+            </article>
+            <article class="card">
+              <h3>Weigh Station Ahead</h3>
+              <p>12 miles ahead on I-80 Eastbound. Drivers report a 15-30 minute delay. Last confirmed 18 minutes ago.</p>
+            </article>
+          </div>
+          <div class="callout warn">
+            <strong>Language rule:</strong> advise without accusing or scaring. Use “Safety caution area,” “Higher theft reports nearby,” and “Use caution overnight.” Avoid inflammatory place labels.
+          </div>
+        </section>
+
+        <section id="implementation-plan">
+          <h2>Implementation Plan</h2>
+          <ol>
+            <li><strong>Mock data first:</strong> make the backend contract and reusable card work before connecting paid or fragmented APIs.</li>
+            <li><strong>HERE route corridor:</strong> decode/process the HERE flexible polyline and query only near the route or planned stops.</li>
+            <li><strong>Static locations:</strong> load parking areas, rest areas, and weigh stations so the app can find relevant locations.</li>
+            <li><strong>Driver confirmations:</strong> collect parking availability, safety feedback, and weigh station delay reports with timestamps.</li>
+            <li><strong>TPIMS parking:</strong> add official parking feeds where supported and mark stale data clearly.</li>
+            <li><strong>Safety API:</strong> add CrimeoMeter risk scoring for planned stops and nearby parking options.</li>
+            <li><strong>Weigh station prompts:</strong> ask after passing a geofence, not while driving.</li>
+          </ol>
+        </section>
+
+        <section id="acceptance">
+          <h2>Acceptance Criteria</h2>
+          <ul>
+            <li>Backend exposes <code>POST /api/road-intel/route</code> and returns one normalized alert list.</li>
+            <li>Route corridor logic limits search to relevant parking, safety, and weigh station data.</li>
+            <li>Parking alerts distinguish official TPIMS freshness from driver-only reports.</li>
+            <li>Safety alerts use neutral copy and only appear for meaningful planned-stop risk.</li>
+            <li>Weigh station alerts never claim legal bypass approval without an official provider integration.</li>
+            <li>Each alert includes severity, confidence, source, source timestamp, expiration, and driver confirmation state.</li>
+            <li>Mobile renders all alert types through one <code>RoadIntelCard</code>.</li>
+          </ul>
+        </section>
+
+        <section id="source-guide" class="source-guide">
+          <h2>Full Source Guide</h2>
+          <p class="lead">This appendix preserves the implementation guide content so a developer can inspect the broader research, schemas, routing logic, and future-phase ideas from the same HTML page.</p>
+          <details open>
+            <summary>Implementation guide appendix</summary>
+            <div class="appendix-body">
+              <h2 id="truckloop-dynamic-road-restrictions-work-zones-closures-and-hazard-layer">TruckLoop Dynamic Road Restrictions, Work Zones, Closures, and Hazard Layer</h2>
+<h3 id="1-product-goal">1. Product goal</h3>
+<p>TruckLoop needs a <strong>dynamic safety layer</strong> on top of truck navigation.</p>
+<p>The goal is not just to show “road closed.” The goal is to prevent truck drivers from being routed into:</p>
+<ul>
+<li>active construction zones</li>
+<li>temporary lane closures</li>
+<li>full road closures</li>
+<li>detours</li>
+<li>temporary height, width, or weight restrictions</li>
+<li>weather-related closures or road-condition restrictions</li>
+<li>active roadside hazards</li>
+<li>stale/old DOT alerts that are no longer valid</li>
+<li>routes where HERE, TomTom, or another routing provider may not yet know about a temporary event</li>
+</ul>
+<p>The correct architecture is <strong>not one single API</strong>. The real source of truth is a layered system:</p>
+<ol>
+<li><strong>HERE truck routing</strong> for the base legal truck route.</li>
+<li><strong>WZDx feeds</strong> for standardized work-zone and construction data.</li>
+<li><strong>State 511 APIs</strong> for crashes, closures, roadwork, winter road conditions, truck parking, and state-specific alerts.</li>
+<li><strong>Device feeds / connected work-zone devices</strong> where available.</li>
+<li><strong>HAAS Alert Safety Cloud</strong> as an optional commercial layer for emergency vehicles, tow trucks, utility vehicles, construction vehicles, arrow boards, and active roadside hazards.</li>
+<li><strong>TruckLoop driver confirmations</strong> as the community validation layer.</li>
+</ol>
+<p>WZDx is real and important, but it is not a complete national live road-restriction API. USDOT describes WZDx as a way for infrastructure owners and operators to publish harmonized work-zone data for third-party use, and the official spec says WZDx is designed around GeoJSON feeds for work zones, detours, and field devices.</p>
+<p>---</p>
+<h2 id="2-what-we-are-building">2. What we are building</h2>
+<p>Build a service called:</p>
+<p>DynamicRoadIntelligenceService</p>
+<p>This service sits between the navigation provider and the TruckLoop app.</p>
+<p>The app flow should be:</p>
+<p>Driver enters destination</p>
+<pre><code>↓</code></pre>
+<p>TruckLoop sends truck profile to HERE Routing API</p>
+<pre><code>↓</code></pre>
+<p>HERE returns truck-safe base route</p>
+<pre><code>↓</code></pre>
+<p>DynamicRoadIntelligenceService checks the route corridor</p>
+<pre><code>↓</code></pre>
+<p>System searches WZDx + 511 + internal driver reports + optional HAAS</p>
+<pre><code>↓</code></pre>
+<p>System detects closures/restrictions/hazards intersecting the route</p>
+<pre><code>↓</code></pre>
+<p>If serious issue exists, request a new route with avoid areas/segments</p>
+<pre><code>↓</code></pre>
+<p>Return final route + alerts + confidence labels to the driver</p>
+<p>HERE Routing API v8 supports truck routing and vehicle parameters. HERE says vehicle properties let the API consider restrictions based on physical vehicle properties such as height, width, length, tire count, and axle weight. HERE also returns notices when a route violates a vehicle restriction, which is critical for TruckLoop because those notices must be treated as high-risk warnings.</p>
+<p>---</p>
+<h2 id="3-source-of-truth-hierarchy">3. Source-of-truth hierarchy</h2>
+<p>Use this priority order.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Priority</th><th>Source</th><th>Use it for</th><th>Trust level</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>HERE Routing API v8</td><td>Base truck-legal route using truck height, width, length, axle weight, gross weight, hazmat, and route notices</td><td>High</td></tr>
+<tr><td>2</td><td>WZDx Work Zone Feed</td><td>Standardized work zones, detours, lane impacts, construction events</td><td>High if fresh</td></tr>
+<tr><td>3</td><td>WZDx Device Feed</td><td>Field devices like arrow boards, beacons, cones, work trucks, and work-zone equipment</td><td>High for validation</td></tr>
+<tr><td>4</td><td>State 511 APIs</td><td>Crashes, roadwork, winter road conditions, closures, alerts, truck parking, state-specific restrictions</td><td>High if official</td></tr>
+<tr><td>5</td><td>HAAS Alert</td><td>Active roadside hazards, emergency vehicles, tow trucks, utility vehicles, construction vehicles, arrow boards</td><td>High if partnered</td></tr>
+<tr><td>6</td><td>Driver confirmations</td><td>“I passed this,” “still closed,” “bridge sign says 12’6”,” etc.</td><td>Medium after repeated confirmations</td></tr>
+<tr><td>7</td><td>Old cached data</td><td>Backup only</td><td>Low unless recently refreshed</td></tr>
+</tbody>
+</table></div>
+<p>WZDx v4.2 currently has <strong>Work Zone Feed</strong> and <strong>Device Feed</strong> schemas. Do not design the system as if <code>RoadRestrictionFeed</code> is the main current WZDx v4.2 source. The WZDx repo lists RoadRestrictionFeed under previous v4.0 schemas and says broader restriction/crash/disaster/wind event specs moved toward the Transportation Data Exchange effort.</p>
+<p>---</p>
+<h2 id="4-required-integrations">4. Required integrations</h2>
+<h3 id="a-here-routing-api-v8">A. HERE Routing API v8</h3>
+<p>Use HERE as the base route provider.</p>
+<p>Required truck inputs:</p>
+<p>{</p>
+<pre><code>&quot;transportMode&quot;: &quot;truck&quot;,
+&quot;vehicle[height]&quot;: &quot;truck height&quot;,
+&quot;vehicle[width]&quot;: &quot;truck width&quot;,
+&quot;vehicle[length]&quot;: &quot;truck length&quot;,
+&quot;vehicle[grossWeight]&quot;: &quot;gross weight&quot;,
+&quot;vehicle[weightPerAxle]&quot;: &quot;axle weight&quot;,
+&quot;vehicle[trailerCount]&quot;: &quot;number of trailers&quot;,
+&quot;return&quot;: &quot;polyline,summary,actions,instructions&quot;,
+&quot;spans&quot;: &quot;notices&quot;
+}</code></pre>
+<p>Developer note: HERE’s example uses <code>vehicle[height]=270</code> for a 2.7-meter vehicle, so confirm unit handling in the HERE API reference before converting from feet/inches. The app should store the driver’s truck profile in both imperial and metric, then convert carefully before every routing request.</p>
+<p>If HERE returns a <code>critical</code> notice such as a violated vehicle restriction, show a hard warning and do not silently accept the route. HERE documents that if a fully compliant route cannot be calculated, the route can contain critical notices explaining the restriction violation.</p>
+<p>Use HERE avoid features when TruckLoop detects a confirmed closure. HERE supports avoiding areas by bounding box, polygon, corridor, and avoiding specific segments.</p>
+<p>Example reroute logic:</p>
+<pre><code>IF route intersects confirmed full closure:
+create avoid polygon or avoid segment
+request new HERE route
+compare original ETA/cost vs new ETA/cost
+show driver why reroute happened</code></pre>
+<p>---</p>
+<h3 id="b-usdot-wzdx-feed-registry">B. USDOT WZDx Feed Registry</h3>
+<p>Use the USDOT Work Zone Data Feed Registry to discover which states and agencies have WZDx or Connected Work Zone feeds.</p>
+<p>The registry contains metadata on work-zone feeds that meet WZDx or Connected Work Zone standards. It is not itself the live work-zone feed; it tells us where the feeds are.</p>
+<p>Implementation:</p>
+<p>Job name: SyncWzdxRegistryJob Frequency: every 24 hours Purpose:</p>
+<pre><code>- Download registry metadata
+- Identify active feeds
+- Store feed URL, state, owner agency, version, format, update frequency if available
+- Mark dead feeds as inactive after repeated failures</code></pre>
+<p>Database table:</p>
+<pre><code>CREATE TABLE data_sources (</code></pre>
+<p>id UUID PRIMARY KEY, source_type TEXT NOT NULL, -- WZDX, 511, HAAS, DRIVER agency_name TEXT, state_code TEXT, feed_url TEXT, requires_api_key BOOLEAN DEFAULT FALSE, api_key_secret_name TEXT, format TEXT, -- geojson, json, xml wzdx_version TEXT, expected_update_interval_minutes INTEGER, is_active BOOLEAN DEFAULT TRUE, last_success_at TIMESTAMP, last_failure_at TIMESTAMP, failure_count INTEGER DEFAULT 0, created_at TIMESTAMP DEFAULT NOW(), updated_at TIMESTAMP DEFAULT NOW() ); ---</p>
+<h3 id="c-wzdx-work-zone-feed">C. WZDx Work Zone Feed</h3>
+<p>Use this for active/planned construction, lane closures, detours, work zones, and work-zone road events.</p>
+<p>WZDx defines multiple GeoJSON feeds. The Work Zone Feed provides high-level information about roadway events related to work zones, including events that change the default roadway state, such as lane closures.</p>
+<p>Fetch strategy:</p>
+<p>If registry gives update interval:</p>
+<pre><code>poll at that interval</code></pre>
+<p>Else:</p>
+<pre><code>poll every 5–15 minutes for active states/corridors
+poll every 60 minutes for low-priority inactive regions</code></pre>
+<p>Do <strong>not</strong> use one-hour refresh for active navigation decisions unless the feed itself is low-frequency. A truck navigation app should not rely on one-hour-old closure data when the driver is approaching the closure.</p>
+<p>Fields to normalize:</p>
+<p>{</p>
+<pre><code>&quot;source_event_id&quot;: &quot;original event id from feed&quot;,
+&quot;source&quot;: &quot;TxDOT / Iowa DOT / MTC / etc.&quot;,
+&quot;event_type&quot;: &quot;work-zone | detour | lane-closure | road-closure&quot;,
+&quot;status&quot;: &quot;planned | active | completed | cancelled | unknown&quot;,
+&quot;start_time&quot;: &quot;timestamp&quot;,
+&quot;end_time&quot;: &quot;timestamp or null&quot;,
+&quot;last_updated&quot;: &quot;timestamp&quot;,
+&quot;geometry&quot;: &quot;LineString / MultiLineString / Polygon&quot;,
+&quot;road_name&quot;: &quot;I-80 / US-30 / etc.&quot;,
+&quot;direction&quot;: &quot;northbound / southbound / both / unknown&quot;,
+&quot;lanes_closed&quot;: &quot;number or null&quot;,
+&quot;all_lanes_closed&quot;: &quot;true/false/unknown&quot;,
+&quot;description&quot;: &quot;human readable text&quot;,
+&quot;confidence&quot;: &quot;calculated by TruckLoop&quot;
+}</code></pre>
+<p>Store it as:</p>
+<pre><code>CREATE TABLE road_events (</code></pre>
+<p>id UUID PRIMARY KEY, source_id UUID REFERENCES data_sources(id), source_event_id TEXT NOT NULL, event_type TEXT, status TEXT, severity TEXT, -- info, caution, major, hard_block road_name TEXT, direction TEXT, description TEXT, start_time TIMESTAMP, end_time TIMESTAMP, source_last_updated_at TIMESTAMP, ingested_at TIMESTAMP DEFAULT NOW(), expires_at TIMESTAMP, confidence_score NUMERIC, raw_payload JSONB );</p>
+<pre><code>CREATE TABLE road_event_geometries (</code></pre>
+<p>id UUID PRIMARY KEY, road_event_id UUID REFERENCES road_events(id), geom GEOGRAPHY(GEOMETRY, 4326) );</p>
+<pre><code>CREATE INDEX idx_road_event_geometries_geom</code></pre>
+<p>ON road_event_geometries USING GIST (geom); ---</p>
+<h3 id="d-wzdx-device-feed">D. WZDx Device Feed</h3>
+<p>Use this to validate whether a work zone is physically active.</p>
+<p>The WZDx Device Feed provides location, status, and live data about field devices deployed in work zones. WZDx describes this as useful for field devices such as equipment deployed on the roadway and for dynamically generating more accurate work-zone feeds.</p>
+<p>Device types to care about:</p>
+<p>arrow board flashing beacon smart cone work truck with lights flashing temporary traffic control device dynamic message sign</p>
+<p>Use this as a validation signal:</p>
+<pre><code>IF WZDx says lane is closed
+AND device feed shows arrow board active near same segment
+THEN confidence increases</code></pre>
+<pre><code>IF WZDx says lane is closed</code></pre>
+<p>BUT device feed shows no active device for a long time</p>
+<pre><code>THEN confidence decreases, but do not automatically delete the closure</code></pre>
+<p>Device table:</p>
+<pre><code>CREATE TABLE device_observations (</code></pre>
+<p>id UUID PRIMARY KEY, source_id UUID REFERENCES data_sources(id), device_id TEXT, device_type TEXT, status TEXT, -- active, inactive, unknown geom GEOGRAPHY(POINT, 4326), heading NUMERIC, speed_kph NUMERIC, observed_at TIMESTAMP, raw_payload JSONB ); ---</p>
+<h3 id="e-state-511-apis">E. State 511 APIs</h3>
+<p>Use state 511 feeds because many states do not provide complete WZDx coverage, and WZDx is not enough for crashes, winter road conditions, weather closures, and some state-specific truck alerts.</p>
+<h4 id="511ny">511NY</h4>
+<p>511NY has a developer API with cameras, message signs, winter road conditions, events, alerts, alternative fuel, and truck parking. It requires a developer key and is throttled at 10 calls every 60 seconds.</p>
+<p>Important endpoint example:</p>
+<pre><code>GET https://511ny.org/api/getevents?key={key}\&amp;format=json</code></pre>
+<p>511NY documents <code>GET api/GetEvents</code> as returning all event types and requiring a developer key plus <code>xml</code> or <code>json</code> format.</p>
+<p>Implementation:</p>
+<p>Job name: Sync511NyEventsJob Frequency: every 5–10 minutes, respecting rate limit Data:</p>
+<pre><code>- events
+- roadwork
+- closures
+- winter road conditions
+- alerts
+- truck parking, if needed later</code></pre>
+<h4 id="iowa-511">Iowa 511</h4>
+<p>Iowa DOT provides real-time traffic events, cameras, message signs, construction projects, special events, winter road conditions, XML feeds, ESRI feature services, Waze CIFS, and WZDx. Iowa says its feeds update as events/devices become active, updated, or expire.</p>
+<p>Implementation:</p>
+<p>Use Iowa as one of the first pilot states because:</p>
+<pre><code>- official 511 feeds are documented
+- WZDx exists
+- winter road conditions exist
+- Waze CIFS feed exists
+- ESRI services do not require credentials</code></pre>
+<h4 id="511-sf-bay-mtc">511 SF Bay / MTC</h4>
+<p>511 SF Bay has an Open Data portal. It provides traffic and transit data, and the data is available free with a token request and required attribution.</p>
+<p>Implementation:</p>
+<p>Use for Bay Area testing. Request token. Ingest traffic events and work-zone data. Respect attribution requirement in internal data records and, if required, UI/legal pages.</p>
+<h4 id="511pa">511PA</h4>
+<p>511PA has a Low Bridge layer for bridges under 13’6”, posted weight, posted other, and closed bridge layers. But PennDOT clearly says APRAS should be used to route over-height and over-weight vehicles. Therefore, do not treat 511PA’s map layer as the complete routing authority for oversize/overweight trucks.</p>
+<p>Implementation rule:</p>
+<p>Use 511PA low-bridge data as warning/supporting data. Do not use it as the only legal routing source. For overweight/overheight routing in Pennsylvania, respect APRAS or the official permit routing system. ---</p>
+<h3 id="f-haas-alert-safety-cloud">F. HAAS Alert Safety Cloud</h3>
+<p>HAAS is optional, not MVP-critical.</p>
+<p>HAAS Safety Cloud sends real-time digital alerts to drivers about nearby emergency vehicles and roadway hazards. HAAS says the system can be activated through telematics integrations like Geotab, Samsara, or Ericsson, through a HA-7 transponder, or through OEM pre-installation. It also says Safety Cloud supports emergency responders, tow trucks, utility vehicles, snowplows, work zones, construction vehicles, and arrow boards.</p>
+<p>Use HAAS for:</p>
+<p>emergency vehicles tow trucks utility crews snowplows construction vehicles active arrow boards roadside operations</p>
+<p>Do not assume HAAS gives us free public API access. Treat it as a commercial partnership.</p>
+<p>Implementation status:</p>
+<p>Phase 1: not required Phase 2: contact HAAS for partnership/API access Phase 3: ingest HAAS alerts as high-confidence live hazard events ---</p>
+<h2 id="5-dynamic-event-scoring">5. Dynamic event scoring</h2>
+<p>Every event should get a <code>confidence_score</code> from 0 to 100.</p>
+<p>Example:</p>
+<p>Official DOT/WZDx active event: +50 Event updated within expected refresh window: +20 Device feed confirms active arrow board/cone/beacon nearby: +15 Two or more TruckLoop drivers confirm within 30 minutes: +10 HERE/TomTom/Trimble also shows closure or restriction: +10 Event is past its end time: -40 No update after stale threshold: -20 Drivers report road is open: -15 Conflicting source says open: -10</p>
+<p>Confidence labels:</p>
+<p>90–100 \= Verified active 70–89  \= Likely active 50–69  \= Official but unconfirmed 30–49  \= Stale / needs confirmation 0–29   \= Do not use for rerouting; show only if relevant</p>
+<p>Severity mapping:</p>
+<p>Full closure \= hard block Temporary height restriction below truck height \= hard block Temporary width restriction below truck width \= hard block Temporary weight restriction below truck weight \= hard block Lane closure \= delay penalty Shoulder work \= caution Work zone nearby but not blocking \= caution Emergency/tow/utility vehicle on shoulder \= alert only Winter road closed \= hard block Winter hazardous but open \= caution or delay penalty ---</p>
+<h2 id="6-routing-decision-rules">6. Routing decision rules</h2>
+<h3 id="hard-block">Hard block</h3>
+<p>Use hard block when:</p>
+<p>event_type \= full_closure</p>
+<pre><code>OR all_lanes_closed \= true
+OR temporary_height_limit \&lt; truck_height
+OR temporary_width_limit \&lt; truck_width
+OR temporary_weight_limit \&lt; truck_weight
+OR official winter/weather source says road closed</code></pre>
+<p>Action:</p>
+<p>Do not route through this segment. Ask HERE for reroute using avoid[areas], avoid[segments], or avoid polygon/corridor. Show driver: “Rerouted due to official closure.”</p>
+<h3 id="delay-penalty">Delay penalty</h3>
+<p>Use delay penalty when:</p>
+<p>lane closure exists but at least one lane remains open</p>
+<pre><code>OR construction work zone active but not closed
+OR crash/incident exists but road is passable
+OR roadwork causes expected slowdown</code></pre>
+<p>Action:</p>
+<p>Keep route possible. Add delay estimate. Compare with alternate route. Show savings/cost impact.</p>
+<h3 id="warning-only">Warning only</h3>
+<p>Use warning only when:</p>
+<p>shoulder work nearby emergency vehicle tow truck nearby utility crew nearby driver-reported issue with low confidence stale official event</p>
+<p>Action:</p>
+<p>Show non-blocking alert. Do not reroute unless driver chooses. ---</p>
+<h2 id="7-cache-and-refresh-rules">7. Cache and refresh rules</h2>
+<p>Do <strong>not</strong> cache everything for one hour. That is too slow for navigation-critical closures.</p>
+<p>Use this:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Data type</th><th>Refresh / TTL</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>WZDx registry metadata</td><td>24 hours</td><td>Feed list changes slowly</td></tr>
+<tr><td>Active WZDx work-zone feeds</td><td>5–15 minutes or source interval</td><td>Work zones affect active routing</td></tr>
+<tr><td>WZDx device feeds</td><td>1–5 minutes if available</td><td>Devices confirm physical lane closures</td></tr>
+<tr><td>511 incidents/crashes</td><td>2–5 minutes if allowed</td><td>Crashes change fast</td></tr>
+<tr><td>511 roadwork/construction</td><td>5–15 minutes</td><td>Less volatile than crashes</td></tr>
+<tr><td>511 winter road conditions</td><td>5–15 minutes</td><td>Weather restrictions can change fast</td></tr>
+<tr><td>HAAS alerts</td><td>real-time/webhook or 30–60 seconds</td><td>Live roadside hazard</td></tr>
+<tr><td>Driver confirmations</td><td>15–60 minutes</td><td>Useful but time-sensitive</td></tr>
+<tr><td>Static bridge/clearance data</td><td>7–30 days plus provider update checks</td><td>Static data changes slowly</td></tr>
+<tr><td>Closed/expired events</td><td>keep historical record, remove from active routing</td><td>Useful for analytics</td></tr>
+</tbody>
+</table></div>
+<p>Stale handling:</p>
+<pre><code>IF event has no source update after TTL:
+keep in database
+mark as stale
+reduce confidence
+do not hard-reroute unless event is official closure and still inside start/end window</code></pre>
+<p>UI label:</p>
+<p>Official DOT alert · Last updated 8 min ago Official DOT alert · Stale, last updated 1h 24m ago Driver confirmed · 3 confirmations in last 20 min Device confirmed · Arrow board active nearby ---</p>
+<h2 id="8-driver-confirmation-system">8. Driver confirmation system</h2>
+<p>Yes, we should add the “two checkmarks” idea.</p>
+<p>Use checkmarks like this:</p>
+<p>No checkmark:</p>
+<pre><code>Event exists but has low confidence or stale data.</code></pre>
+<p>One checkmark:</p>
+<pre><code>Official source confirms event is active and fresh.</code></pre>
+<p>Two checkmarks:</p>
+<pre><code>Official source + device confirmation
+OR official source + multiple recent driver confirmations
+OR two independent official sources agree.</code></pre>
+<p>Driver UI:</p>
+<p>“Is this closure still active?” [Still closed] [Road is open] [Not sure]</p>
+<p>Protect against spam:</p>
+<p>Only ask when driver is near the event. Only accept confirmation if GPS proves driver is within corridor. Weight confirmations higher from drivers with clean history. Do not allow one driver to override official DOT data. Require multiple confirmations to downgrade an official closure.</p>
+<p>Driver confirmation table:</p>
+<pre><code>CREATE TABLE driver_confirmations (</code></pre>
+<p>id UUID PRIMARY KEY, road_event_id UUID REFERENCES road_events(id), user_id UUID, confirmation_type TEXT, -- still_closed, road_open, restriction_seen, not_sure latitude NUMERIC, longitude NUMERIC, heading NUMERIC, speed_mph NUMERIC, submitted_at TIMESTAMP DEFAULT NOW(), trust_weight NUMERIC DEFAULT 1.0 ); ---</p>
+<h2 id="9-route-corridor-matching">9. Route corridor matching</h2>
+<p>When HERE returns a route polyline, TruckLoop should not check the entire country. It should create a corridor around the route.</p>
+<p>Recommended corridor:</p>
+<p>Urban route: 0.25 to 0.5 miles around route Highway route: 1 to 3 miles around route Long-haul route: 5 miles around route for early warning</p>
+<p>Process:</p>
+<ol>
+<li>Decode HERE route polyline.</li>
+<li>Store route as LineString.</li>
+<li>Create buffer around route.</li>
+<li>Query active road_events where geometry intersects buffer.</li>
+<li>Calculate exact distance from route.</li>
+<li>If event directly intersects route, apply block/penalty/warning.</li>
+<li>If event is nearby but not on route, show only if relevant.</li>
+</ol>
+<p>Example PostGIS query:</p>
+<pre><code>SELECT e.*</code></pre>
+<p>FROM road_events e JOIN road_event_geometries g ON g.road_event_id \= e.id WHERE e.status IN ('active', 'planned')</p>
+<pre><code>AND e.expires_at \&gt; NOW()
+AND ST_DWithin(
+g.geom,
+ST_GeogFromText(:route_linestring),
+:buffer_meters</code></pre>
+<p>); ---</p>
+<h2 id="10-normalized-event-object-for-the-app">10. Normalized event object for the app</h2>
+<p>The mobile app should not care whether the data came from WZDx, 511NY, Iowa 511, HAAS, or drivers. Backend should return one clean format.</p>
+<p>{</p>
+<pre><code>&quot;id&quot;: &quot;event_uuid&quot;,
+&quot;type&quot;: &quot;full_closure&quot;,
+&quot;severity&quot;: &quot;hard_block&quot;,
+&quot;title&quot;: &quot;I-80 eastbound closed near Exit 242&quot;,
+&quot;description&quot;: &quot;Official DOT closure due to construction.&quot;,
+&quot;source_label&quot;: &quot;Iowa DOT 511&quot;,
+&quot;source_type&quot;: &quot;official_dot&quot;,
+&quot;confidence_score&quot;: 92,
+&quot;confidence_label&quot;: &quot;Verified active&quot;,
+&quot;verification_badges&quot;: [&quot;official&quot;, &quot;fresh&quot;, &quot;device_confirmed&quot;],
+&quot;last_updated&quot;: &quot;2026-05-17T10:15:00Z&quot;,
+&quot;expires_at&quot;: &quot;2026-05-17T18:00:00Z&quot;,
+&quot;distance_from_route_meters&quot;: 0,
+&quot;action&quot;: &quot;reroute_required&quot;,
+&quot;driver_message&quot;: &quot;Rerouted due to official construction closure.&quot;,
+&quot;geometry&quot;: {
+&quot;type&quot;: &quot;LineString&quot;,
+&quot;coordinates&quot;: []
+}
+}</code></pre>
+<p>---</p>
+<h2 id="11-what-the-driver-should-see">11. What the driver should see</h2>
+<p>Do not show raw DOT language. Truck drivers need clear language.</p>
+<p>Bad:</p>
+<p>WZDx WorkZoneRoadEvent active with lane_status closed.</p>
+<p>Good:</p>
+<p>Official closure ahead I-80 East is closed near Exit 242. TruckLoop is rerouting you now. Last updated 8 min ago by Iowa DOT.</p>
+<p>For lane closure:</p>
+<p>Construction delay ahead Right lane closed for 4 miles. Expect slower traffic. Route is still truck-legal.</p>
+<p>For stale data:</p>
+<p>Possible closure ahead Official alert has not updated in 1h 20m. TruckLoop will ask nearby drivers to confirm.</p>
+<p>For driver confirmation:</p>
+<p>Confirmed by drivers 3 TruckLoop drivers reported this closure is still active in the last 25 minutes. ---</p>
+<h2 id="12-weather-related-restrictions">12. Weather-related restrictions</h2>
+<p>Weather restrictions are not solved by WZDx alone.</p>
+<p>Use state 511 feeds for winter road conditions, closures, road weather alerts, and official travel restrictions. Iowa 511 explicitly includes winter road conditions in its public feed set, and 511NY also lists winter road conditions in its developer API resources.</p>
+<p>Implementation rule:</p>
+<pre><code>IF official 511 source says road closed:
+hard block</code></pre>
+<pre><code>IF official 511 source says travel not advised / hazardous / chains required:
+show strong warning
+optionally apply route penalty</code></pre>
+<pre><code>IF weather source is generic forecast only:
+do not hard block
+only show caution</code></pre>
+<p>For temporary road-weight reductions due to weather, do not assume a national API exists. Treat it as a state-specific restriction source. If the state 511 API or DOT restriction feed exposes it, ingest it. If not, show no claim.</p>
+<p>---</p>
+<h2 id="13-static-low-bridges-vs-temporary-restrictions">13. Static low bridges vs temporary restrictions</h2>
+<p>This is important.</p>
+<p>WZDx is for dynamic work zones and field devices. It is not your full national low-bridge database.</p>
+<p>For static low bridges, weight restrictions, hazmat restrictions, and truck-prohibited roads, rely on:</p>
+<p>HERE truck routing Trimble / TomTom cross-check if needed state permit routing systems where relevant official DOT restriction datasets where available</p>
+<p>Trimble’s truck routing documentation says its routing considers physical restrictions, legal restrictions, and road classes based on vehicle dimensions, hazmat/load, and vehicle type. Trimble Route Reports can also return route restrictions and toll costs, which makes it useful as a cross-check or enterprise-grade alternative.</p>
+<p>TomTom can also support truck mode and vehicle dimensions. Its docs say routing can account for current traffic and road works depending on availability, and its common parameters include <code>travelMode=truck</code>, <code>vehicleWeight</code>, <code>vehicleAxleWeight</code>, <code>vehicleLength</code>, <code>vehicleWidth</code>, <code>vehicleHeight</code>, and <code>vehicleCommercial</code>.</p>
+<p>---</p>
+<h2 id="14-build-phases">14. Build phases</h2>
+<h3 id="phase-1-mvp">Phase 1 — MVP</h3>
+<p>Build this first:</p>
+<p>HERE truck route WZDx registry sync WZDx Work Zone Feed ingestion State 511 ingestion for 2–3 pilot states PostGIS route corridor matching Closure/restriction severity scoring Stale-data handling Mobile UI alerts Driver confirmation buttons</p>
+<p>Recommended pilot states:</p>
+<p>Iowa New York Pennsylvania California Bay Area / MTC</p>
+<p>Reason:</p>
+<p>Iowa has strong public 511 and WZDx documentation. New York has documented 511 API with events, alerts, winter conditions, and truck parking. Pennsylvania is useful for low-bridge warning logic, but not as a sole routing authority. 511 SF Bay has token-based open data and regional traffic/work-zone resources.</p>
+<h3 id="phase-2-better-validation">Phase 2 — Better validation</h3>
+<p>Add:</p>
+<p>WZDx Device Feed driver reputation scoring multi-source agreement scoring HERE route notice auditing TomTom or Trimble route comparison for risky corridors</p>
+<h3 id="phase-3-commercial-grade-hazard-layer">Phase 3 — Commercial-grade hazard layer</h3>
+<p>Add:</p>
+<p>HAAS Alert partnership live emergency/tow/utility/construction vehicle alerts roadside hazard overlay fleet/enterprise data partnerships ---</p>
+<h2 id="15-developer-acceptance-criteria">15. Developer acceptance criteria</h2>
+<p>The feature is done when the developer can prove these:</p>
+<ol>
+<li>System can pull WZDx registry and store active feeds.</li>
+<li>System can ingest at least one WZDx GeoJSON Work Zone Feed.</li>
+<li>System can ingest at least one state 511 event feed.</li>
+<li>System can request a HERE truck route using truck dimensions.</li>
+<li>System can decode the HERE polyline and create a route corridor.</li>
+<li>System can detect active events intersecting the route corridor.</li>
+<li>System can classify event severity: hard block, delay, warning.</li>
+<li>System can mark stale alerts and reduce confidence.</li>
+<li>System can request a reroute when a hard block is detected.</li>
+<li>System can show clean driver-friendly messages.</li>
+<li>Driver can confirm whether an event is still active.</li>
+<li>Confidence score changes after driver/device/source confirmation.</li>
+<li>App never says “safe route” if HERE returns critical restriction notices.</li>
+</ol>
+<p>---</p>
+<h2 id="16-what-not-to-do">16. What not to do</h2>
+<p>Do not build it this way:</p>
+<p>Do not scrape random DOT websites manually as the core system. Do not treat WZDx as complete national coverage. Do not treat 511PA low-bridge layer as a full legal routing system. Do not hard-reroute based on one driver report. Do not cache active closure data for one hour by default. Do not show stale alerts as verified. Do not claim live weight-station status nationally unless the state actually exposes it. Do not assume HAAS Alert has a public open API. Do not trust HERE blindly if official DOT/WZDx says a temporary closure exists. ---</p>
+<h2 id="17-final-developer-instruction">17. Final developer instruction</h2>
+<p>Build TruckLoop’s dynamic road intelligence as a <strong>layered verification system</strong>.</p>
+<p>Use HERE for the base truck-legal route. Use WZDx and official 511 feeds to detect active work zones, closures, incidents, and weather restrictions. Use WZDx Device Feed and HAAS Alert where available to confirm physical roadside activity. Use TruckLoop drivers as the final real-world confirmation layer. Every event must have freshness, confidence, severity, source, and expiration logic.</p>
+<p>The driver should never see raw DOT data. The driver should see simple, useful language:</p>
+<p>Official closure ahead. TruckLoop rerouted you. Last updated 8 minutes ago. Confirmed by DOT + drivers.</p>
+<h2 id="truckloop-source-of-truth-bridge-clearance-weigh-station-data">TruckLoop Source of Truth: Bridge Clearance + Weigh Station Data</h2>
+<h3 id="final-decision">Final decision</h3>
+<p><strong>For TruckLoop, treat bridge clearance as a hard safety constraint and weigh station status as an operational/compliance signal.</strong></p>
+<p><strong>The safest implementation is not “find one perfect API.” That does not exist. The correct system is a layered confidence engine:</strong></p>
+<ol>
+<li><strong>State/local bridge authority data decides whether a truck can safely/legalistically pass.</strong></li>
+<li><strong>FHWA/NBI is used only as national baseline, QA, and fallback, not as the final routing authority.</strong></li>
+<li><strong>Commercial/official bypass providers such as Drivewyze or PrePass are the strongest production path for weigh-station operations.</strong></li>
+<li><strong>511/state DOT feeds are useful where available, but they are fragmented.</strong></li>
+<li><strong>Crowdsourced reports are advisory only, never legal authority.</strong></li>
+<li><strong>When sources disagree, TruckLoop must choose the most conservative result.</strong></li>
+</ol>
+<p><strong>This conclusion aligns with the stronger uploaded research paper, which correctly ranked state/local bridge data above FHWA/NBI and treated weigh-station live status as fragmented rather than nationally solved. The second paper is useful for architecture ideas like PostGIS, confidence decay, edge-case testing, and multi-source routing logic, but some vendor and “absolute safety” claims must be downgraded.</strong></p>
+<p>---</p>
+<h2 id="1-vetted-source-hierarchy">1. Vetted source hierarchy</h2>
+<h3 id="a-bridge-clearance-source-ranking">A. Bridge clearance source ranking</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Rank</th><th>Source</th><th>Use it for</th><th>Trust level</th><th>Implementation rule</th></tr></thead>
+<tbody>
+<tr><td><strong>1</strong></td><td><strong>State/local DOT bridge, low-clearance, permit, or restriction data</strong></td><td><strong>Routing decision</strong></td><td><strong>Highest</strong></td><td><strong>Use as authority when available</strong></td></tr>
+<tr><td><strong>2</strong></td><td><strong>Local city/county low-bridge and bridge-strike datasets</strong></td><td><strong>Urban hazard validation</strong></td><td><strong>High</strong></td><td><strong>Cross-check against state data</strong></td></tr>
+<tr><td><strong>3</strong></td><td><strong>Commercial low-clearance vendors</strong></td><td><strong>Coverage enrichment</strong></td><td><strong>Medium until audited</strong></td><td><strong>Use only after sample-data QA</strong></td></tr>
+<tr><td><strong>4</strong></td><td><strong>FHWA/NBI</strong></td><td><strong>National baseline + QA</strong></td><td><strong>Medium</strong></td><td><strong>Never use alone for clearance routing</strong></td></tr>
+<tr><td><strong>5</strong></td><td><strong>Driver reports</strong></td><td><strong>Temporary alerts</strong></td><td><strong>Low/medium</strong></td><td><strong>Advisory until verified</strong></td></tr>
+</tbody>
+</table></div>
+<p><strong>FHWA’s own NBI page says bridge data is submitted annually by states/federal/tribal agencies, final public highway bridge data is published by June 15, and NBI data should not be used for route clearance purposes because bridges are generally inspected every 24 months and clearance data may not be current. That means NBI is valuable for national coverage, but it is not safe as the final source for routing a 13’6” truck under a bridge.</strong></p>
+<p><strong>WSDOT is a good example of why the app must be conservative. WSDOT publishes clearance information, but its own API documentation says the lane where maximum/minimum clearance occurs is not listed and must be determined by the operator; it also says displayed clearances are approximately three inches less than actual measured clearances to increase safety margin.</strong></p>
+<p><strong>New York is a perfect example of why posted clearance and measured clearance must be separate fields. NYSDOT says any bridge with actual clearance under 14 feet must be posted as one foot less than actual clearance; a 13’9” underpass must be posted as 12’9”, and a legal-height vehicle may physically fit but cannot pass legally.</strong></p>
+<h3 id="b-weigh-station-source-ranking">B. Weigh station source ranking</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Rank</th><th>Source</th><th>Use it for</th><th>Trust level</th><th>Implementation rule</th></tr></thead>
+<tbody>
+<tr><td><strong>1</strong></td><td><strong>Drivewyze / PrePass in-cab bypass instruction</strong></td><td><strong>Real operational instruction</strong></td><td><strong>Highest</strong></td><td><strong>Follow provider instruction if vehicle is enrolled</strong></td></tr>
+<tr><td><strong>2</strong></td><td><strong>Official state live 511/DOT status</strong></td><td><strong>Open/closed where available</strong></td><td><strong>High</strong></td><td><strong>Use if source exposes live status</strong></td></tr>
+<tr><td><strong>3</strong></td><td><strong>State DOT static station data</strong></td><td><strong>Location, direction, hours</strong></td><td><strong>Medium</strong></td><td><strong>Good fallback, not live status</strong></td></tr>
+<tr><td><strong>4</strong></td><td><strong>DAT / Trucker Path / similar</strong></td><td><strong>Advisory open/closed status</strong></td><td><strong>Medium-low</strong></td><td><strong>Useful, but verify API rights and latency</strong></td></tr>
+<tr><td><strong>5</strong></td><td><strong>Driver confirmation</strong></td><td><strong>Local hint</strong></td><td><strong>Low/medium</strong></td><td><strong>Decays quickly; never legal authority</strong></td></tr>
+<tr><td><strong>6</strong></td><td><strong>Historical prediction</strong></td><td><strong>ETA planning</strong></td><td><strong>Low</strong></td><td><strong>Use only as probability, not status</strong></td></tr>
+</tbody>
+</table></div>
+<p><strong>Drivewyze’s official docs show the exact kind of operational fields TruckLoop wants: site status open/closed, eligible for bypass, instruction shown to the driver, action taken, and missed bypasses. Drivewyze also notes site-visit data may be delayed by up to six hours, so the app must timestamp and expire this data.</strong></p>
+<p><strong>PrePass has an official developer portal and lists APIs such as fleet management, but public documentation is thinner than Drivewyze’s. Treat it as a strong commercial integration candidate, but require API docs, sample payloads, pricing, and terms before building against it.</strong></p>
+<p><strong>FMCSA QCMobile is useful, but not for live weigh-station status. FMCSA says QCMobile provides motor-carrier safety, registration, licensing, insurance, authorization, and safety-record data, and access requires a developer webkey. Use it for carrier/compliance context, not station open/closed state.</strong></p>
+<p><strong>DAT and Trucker Path both publicly claim weigh-station open/closed information, but these should be treated as advisory or commercial-validation sources until API access, coverage, refresh frequency, rights, and reliability are confirmed. DAT says DAT One shows certified weigh stations and open/closed status in real time; Trucker Path says its open/closed status is powered by driver updates.</strong></p>
+<p>---</p>
+<h2 id="2-what-truckloop-should-build">2. What TruckLoop should build</h2>
+<h3 id="build-this">Build this</h3>
+<p><strong>TruckLoop should build a Truck Route Safety Overlay Engine that sits on top of HERE routing.</strong></p>
+<p><strong>HERE can generate the main route. TruckLoop then runs its own overlay check:</strong></p>
+<ol>
+<li><strong>Get route polyline from HERE.</strong></li>
+<li><strong>Convert route into a spatial corridor.</strong></li>
+<li><strong>Query TruckLoop’s bridge/restriction database.</strong></li>
+<li><strong>Query TruckLoop’s weigh-station database.</strong></li>
+<li><strong>Apply truck profile: height, weight, axle count, hazmat, trailer type.</strong></li>
+<li><strong>Remove unsafe road segments.</strong></li>
+<li><strong>Add warnings, delay estimates, bypass instructions, or “status unknown.”</strong></li>
+<li><strong>Send final route + explanation back to the app.</strong></li>
+</ol>
+<p><strong>The user should not see “11 minutes faster.” They should see:</strong></p>
+<p><strong>“This route avoids 2 low-clearance bridges, includes 1 open weigh station, saves about $42 in fuel, and has lower inspection-delay risk.”</strong></p>
+<p>---</p>
+<h2 id="3-what-to-exclude">3. What to exclude</h2>
+<p><strong>Do not claim:</strong></p>
+<ul>
+<li><strong>“100% safe route”</strong></li>
+<li><strong>“Guaranteed bridge clearance”</strong></li>
+<li><strong>“Real-time nationwide official weigh-station data”</strong></li>
+<li><strong>“Driver can bypass this station” unless Drivewyze/PrePass or the legal in-cab provider gives that instruction</strong></li>
+<li><strong>“NBI-verified truck-safe route”</strong></li>
+<li><strong>“Crowd-confirmed means safe”</strong></li>
+</ul>
+<p><strong>Use this instead:</strong></p>
+<ul>
+<li><strong>“Truck-verified by available official sources”</strong></li>
+<li><strong>“Low-clearance risk avoided”</strong></li>
+<li><strong>“Status unknown — plan to stop if required”</strong></li>
+<li><strong>“Driver-reported, not official”</strong></li>
+<li><strong>“Official source conflict — route avoided”</strong></li>
+</ul>
+<p>---</p>
+<h2 id="4-database-schema">4. Database schema</h2>
+<h3 id="a-bridge-obstacles">A. bridge_obstacles</h3>
+<p><strong>CREATE TABLE bridge_obstacles (</strong></p>
+<p><strong>id UUID PRIMARY KEY DEFAULT gen_random_uuid(),</strong></p>
+<p><strong>structure_id TEXT,</strong></p>
+<p><strong>source_structure_id TEXT,</strong></p>
+<p><strong>source_name TEXT NOT NULL,</strong></p>
+<p><strong>source_type TEXT NOT NULL,</strong></p>
+<p><strong>-- official_state, official_local, fhwa_nbi, commercial, driver_report</strong></p>
+<p><strong>owner_agency TEXT,</strong></p>
+<p><strong>state TEXT,</strong></p>
+<p><strong>county TEXT,</strong></p>
+<p><strong>city TEXT,</strong></p>
+<p><strong>road_name TEXT,</strong></p>
+<p><strong>route_number TEXT,</strong></p>
+<p><strong>direction TEXT,</strong></p>
+<p><strong>lrs_route_segment_id TEXT,</strong></p>
+<p><strong>here_segment_id TEXT,</strong></p>
+<p><strong>latitude DOUBLE PRECISION,</strong></p>
+<p><strong>longitude DOUBLE PRECISION,</strong></p>
+<p><strong>geom GEOMETRY(Point, 4326),</strong></p>
+<p><strong>measured_clearance_ft NUMERIC(5,2),</strong></p>
+<p><strong>posted_clearance_ft NUMERIC(5,2),</strong></p>
+<p><strong>legal_clearance_ft NUMERIC(5,2),</strong></p>
+<p><strong>routing_clearance_ft NUMERIC(5,2),</strong></p>
+<p><strong>clearance_type TEXT,</strong></p>
+<p><strong>-- measured, posted, legal, estimated, unknown</strong></p>
+<p><strong>lane_specific BOOLEAN DEFAULT FALSE,</strong></p>
+<p><strong>lane_number INTEGER,</strong></p>
+<p><strong>hazard_heading_deg NUMERIC(5,2),</strong></p>
+<p><strong>load_posting_status TEXT,</strong></p>
+<p><strong>max_weight_lbs INTEGER,</strong></p>
+<p><strong>axle_limit_lbs INTEGER,</strong></p>
+<p><strong>effective_start TIMESTAMP,</strong></p>
+<p><strong>effective_end TIMESTAMP,</strong></p>
+<p><strong>last_inspected_at TIMESTAMP,</strong></p>
+<p><strong>source_updated_at TIMESTAMP,</strong></p>
+<p><strong>ingested_at TIMESTAMP DEFAULT now(),</strong></p>
+<p><strong>source_rank INTEGER NOT NULL,</strong></p>
+<p><strong>confidence_score NUMERIC(4,2),</strong></p>
+<p><strong>conflict_flag BOOLEAN DEFAULT FALSE,</strong></p>
+<p><strong>manual_review_required BOOLEAN DEFAULT FALSE,</strong></p>
+<p><strong>raw_payload JSONB</strong></p>
+<p><strong>);</strong></p>
+<p><strong>CREATE INDEX idx_bridge_obstacles_geom</strong></p>
+<p><strong>ON bridge_obstacles USING GIST (geom);</strong></p>
+<p><strong>CREATE INDEX idx_bridge_obstacles_state</strong></p>
+<p><strong>ON bridge_obstacles (state);</strong></p>
+<p><strong>CREATE INDEX idx_bridge_obstacles_segment</strong></p>
+<p><strong>ON bridge_obstacles (here_segment_id);</strong></p>
+<h3 id="b-weigh-stations">B. weigh_stations</h3>
+<p><strong>CREATE TABLE weigh_stations (</strong></p>
+<p><strong>id UUID PRIMARY KEY DEFAULT gen_random_uuid(),</strong></p>
+<p><strong>station_id TEXT,</strong></p>
+<p><strong>source_name TEXT NOT NULL,</strong></p>
+<p><strong>source_type TEXT NOT NULL,</strong></p>
+<p><strong>-- official_state, drivewyze, prepass, dat, trucker_path, driver_report</strong></p>
+<p><strong>name TEXT,</strong></p>
+<p><strong>state TEXT,</strong></p>
+<p><strong>highway TEXT,</strong></p>
+<p><strong>mile_marker NUMERIC(8,2),</strong></p>
+<p><strong>direction TEXT,</strong></p>
+<p><strong>latitude DOUBLE PRECISION,</strong></p>
+<p><strong>longitude DOUBLE PRECISION,</strong></p>
+<p><strong>geom GEOMETRY(Point, 4326),</strong></p>
+<p><strong>geofence GEOMETRY(Polygon, 4326),</strong></p>
+<p><strong>operator TEXT,</strong></p>
+<p><strong>static_hours TEXT,</strong></p>
+<p><strong>supports_bypass BOOLEAN DEFAULT FALSE,</strong></p>
+<p><strong>supported_programs TEXT[],</strong></p>
+<p><strong>-- Drivewyze, PrePass, Green Light, etc.</strong></p>
+<p><strong>last_verified_at TIMESTAMP,</strong></p>
+<p><strong>source_updated_at TIMESTAMP,</strong></p>
+<p><strong>ingested_at TIMESTAMP DEFAULT now(),</strong></p>
+<p><strong>raw_payload JSONB</strong></p>
+<p><strong>);</strong></p>
+<p><strong>CREATE INDEX idx_weigh_stations_geom</strong></p>
+<p><strong>ON weigh_stations USING GIST (geom);</strong></p>
+<h3 id="c-weigh-station-status-events">C. weigh_station_status_events</h3>
+<p><strong>CREATE TABLE weigh_station_status_events (</strong></p>
+<p><strong>id UUID PRIMARY KEY DEFAULT gen_random_uuid(),</strong></p>
+<p><strong>weigh_station_id UUID REFERENCES weigh_stations(id),</strong></p>
+<p><strong>status TEXT NOT NULL,</strong></p>
+<p><strong>-- open, closed, active_inspection, unknown</strong></p>
+<p><strong>source_name TEXT NOT NULL,</strong></p>
+<p><strong>source_type TEXT NOT NULL,</strong></p>
+<p><strong>-- official_live, bypass_vendor, crowd, static_hours, historical_prediction</strong></p>
+<p><strong>eligible_for_bypass BOOLEAN,</strong></p>
+<p><strong>instruction TEXT,</strong></p>
+<p><strong>-- bypass, pull_in, follow_road_signs, follow_transponder, none</strong></p>
+<p><strong>action_taken TEXT,</strong></p>
+<p><strong>pull_in_reason TEXT,</strong></p>
+<p><strong>reported_at TIMESTAMP NOT NULL,</strong></p>
+<p><strong>ingested_at TIMESTAMP DEFAULT now(),</strong></p>
+<p><strong>expires_at TIMESTAMP,</strong></p>
+<p><strong>confidence_score NUMERIC(4,2),</strong></p>
+<p><strong>raw_payload JSONB</strong></p>
+<p><strong>);</strong></p>
+<p><strong>CREATE INDEX idx_weigh_status_station_time</strong></p>
+<p><strong>ON weigh_station_status_events (weigh_station_id, reported_at DESC);</strong></p>
+<p>---</p>
+<h2 id="5-source-confidence-model">5. Source confidence model</h2>
+<h3 id="bridge-clearance-confidence">Bridge clearance confidence</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Source type</th><th>Starting confidence</th><th>TTL</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><strong>State/local official current dataset</strong></td><td><strong>0.95</strong></td><td><strong>24 hours to 7 days</strong></td><td><strong>Best operational source</strong></td></tr>
+<tr><td><strong>Local low-bridge/strike dataset</strong></td><td><strong>0.85</strong></td><td><strong>7 days</strong></td><td><strong>Good urban hazard validator</strong></td></tr>
+<tr><td><strong>Commercial low-clearance vendor</strong></td><td><strong>0.75</strong></td><td><strong>Contract-dependent</strong></td><td><strong>Must audit before trusting</strong></td></tr>
+<tr><td><strong>FHWA/NBI</strong></td><td><strong>0.50</strong></td><td><strong>Annual</strong></td><td><strong>Baseline only; not route authority</strong></td></tr>
+<tr><td><strong>Driver report</strong></td><td><strong>0.40</strong></td><td><strong>24 hours</strong></td><td><strong>Needs verification</strong></td></tr>
+</tbody>
+</table></div>
+<h3 id="weigh-station-confidence">Weigh station confidence</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Source type</th><th>Starting confidence</th><th>TTL</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><strong>Drivewyze/PrePass active instruction</strong></td><td><strong>0.95</strong></td><td><strong>Provider-defined</strong></td><td><strong>Only for enrolled vehicles</strong></td></tr>
+<tr><td><strong>Official state live status</strong></td><td><strong>0.90</strong></td><td><strong>5–15 minutes</strong></td><td><strong>Use where available</strong></td></tr>
+<tr><td><strong>State static hours/location</strong></td><td><strong>0.65</strong></td><td><strong>30 days</strong></td><td><strong>Not live status</strong></td></tr>
+<tr><td><strong>DAT/Trucker Path</strong></td><td><strong>0.55</strong></td><td><strong>15–30 minutes</strong></td><td><strong>Advisory until API audited</strong></td></tr>
+<tr><td><strong>Driver confirmation</strong></td><td><strong>0.50</strong></td><td><strong>15 minutes</strong></td><td><strong>Fast decay</strong></td></tr>
+<tr><td><strong>Historical prediction</strong></td><td><strong>0.35</strong></td><td><strong>1–2 hours</strong></td><td><strong>ETA planning only</strong></td></tr>
+</tbody>
+</table></div>
+<p><strong>For driver reports, use decay. A report from 5 minutes ago is useful. A report from 90 minutes ago is weak.</strong></p>
+<p><strong>function decayConfidence(initial: number, minutesOld: number, halfLifeMinutes: number) {</strong></p>
+<p><strong>return initial * Math.pow(0.5, minutesOld / halfLifeMinutes);</strong></p>
+<p><strong>}</strong></p>
+<p><strong>Use a 15-minute half-life for weigh-station driver reports.</strong></p>
+<p>---</p>
+<h2 id="6-routing-logic">6. Routing logic</h2>
+<h3 id="a-bridge-clearance-rule">A. Bridge clearance rule</h3>
+<p><strong>Bridge clearance is a hard blocker.</strong></p>
+<p><strong>function isBridgePassable({</strong></p>
+<p><strong>vehicleHeightFt,</strong></p>
+<p><strong>safetyBufferFt,</strong></p>
+<p><strong>bridge</strong></p>
+<p><strong>}) {</strong></p>
+<p><strong>const requiredHeight \= vehicleHeightFt + safetyBufferFt;</strong></p>
+<p><strong>const clearance \= bridge.routing_clearance_ft</strong></p>
+<pre><code>?? bridge.legal_clearance_ft</code></pre>
+<pre><code>?? bridge.posted_clearance_ft</code></pre>
+<pre><code>?? bridge.measured_clearance_ft;</code></pre>
+<p><strong>if (\!clearance) {</strong></p>
+<pre><code>return {</code></pre>
+<pre><code>passable: false,</code></pre>
+<pre><code>reason: &quot;Missing clearance data&quot;,</code></pre>
+<pre><code>manualReviewRequired: true</code></pre>
+<pre><code>};</code></pre>
+<p><strong>}</strong></p>
+<p><strong>if (clearance \&lt; requiredHeight) {</strong></p>
+<pre><code>return {</code></pre>
+<pre><code>passable: false,</code></pre>
+<pre><code>reason: \Clearance ${clearance} ft is below required ${requiredHeight} ft\</code></pre>
+<pre><code>};</code></pre>
+<p><strong>}</strong></p>
+<p><strong>return {</strong></p>
+<pre><code>passable: true,</code></pre>
+<pre><code>reason: &quot;Clearance verified by available source&quot;</code></pre>
+<p><strong>};</strong></p>
+<p><strong>}</strong></p>
+<p><strong>Default safety buffer:</strong></p>
+<p><strong>const DEFAULT_HEIGHT_BUFFER_FT \= 0.25; // 3 inches</strong></p>
+<p><strong>For New York, store both measured and legal/posted clearance. Do not assume physical clearance means legal clearance. NYSDOT’s own example shows a 13’9” actual clearance being legally posted as 12’9”.</strong></p>
+<h3 id="b-source-conflict-rule">B. Source conflict rule</h3>
+<p><strong>function resolveBridgeConflict(records) {</strong></p>
+<p><strong>const trustedRecords \= records.filter(r \=\&gt; r.confidence_score \&gt;= 0.5);</strong></p>
+<p><strong>const clearances \= trustedRecords</strong></p>
+<pre><code>.map(r \=\&gt; r.routing_clearance_ft ?? r.legal_clearance_ft ?? r.posted_clearance_ft ?? r.measured_clearance_ft)</code></pre>
+<pre><code>.filter(Boolean);</code></pre>
+<p><strong>if (clearances.length \=== 0) {</strong></p>
+<pre><code>return {</code></pre>
+<pre><code>clearance: null,</code></pre>
+<pre><code>conflict: true,</code></pre>
+<pre><code>manualReviewRequired: true</code></pre>
+<pre><code>};</code></pre>
+<p><strong>}</strong></p>
+<p><strong>return {</strong></p>
+<pre><code>clearance: Math.min(...clearances),</code></pre>
+<pre><code>conflict: clearances.length \&gt; 1 &amp;&amp; new Set(clearances).size \&gt; 1,</code></pre>
+<pre><code>manualReviewRequired: new Set(clearances).size \&gt; 1</code></pre>
+<p><strong>};</strong></p>
+<p><strong>}</strong></p>
+<p><strong>Rule: lowest trusted clearance wins.</strong></p>
+<h3 id="c-weigh-station-rule">C. Weigh station rule</h3>
+<p><strong>Weigh stations should not usually block the route. They affect time, compliance, and driver instructions.</strong></p>
+<p><strong>function getWeighStationGuidance(statusEvent, vehicleEnrollment) {</strong></p>
+<p><strong>if (\!statusEvent) {</strong></p>
+<pre><code>return {</code></pre>
+<pre><code>label: &quot;Status unknown&quot;,</code></pre>
+<pre><code>instruction: &quot;Plan to stop if required&quot;,</code></pre>
+<pre><code>delayPenaltyMinutes: 15</code></pre>
+<pre><code>};</code></pre>
+<p><strong>}</strong></p>
+<p><strong>if (statusEvent.source_type \=== &quot;bypass_vendor&quot; &amp;&amp; vehicleEnrollment.active) {</strong></p>
+<pre><code>return {</code></pre>
+<pre><code>label: statusEvent.status,</code></pre>
+<pre><code>instruction: statusEvent.instruction,</code></pre>
+<pre><code>delayPenaltyMinutes: statusEvent.instruction \=== &quot;bypass&quot; ? 0 : 15</code></pre>
+<pre><code>};</code></pre>
+<p><strong>}</strong></p>
+<p><strong>if (statusEvent.confidence_score \&lt; 0.5) {</strong></p>
+<pre><code>return {</code></pre>
+<pre><code>label: &quot;Low-confidence status&quot;,</code></pre>
+<pre><code>instruction: &quot;Plan to stop if required&quot;,</code></pre>
+<pre><code>delayPenaltyMinutes: 15</code></pre>
+<pre><code>};</code></pre>
+<p><strong>}</strong></p>
+<p><strong>if (statusEvent.status \=== &quot;closed&quot;) {</strong></p>
+<pre><code>return {</code></pre>
+<pre><code>label: &quot;Closed&quot;,</code></pre>
+<pre><code>instruction: &quot;No expected stop, follow posted signs&quot;,</code></pre>
+<pre><code>delayPenaltyMinutes: 0</code></pre>
+<pre><code>};</code></pre>
+<p><strong>}</strong></p>
+<p><strong>if (statusEvent.status \=== &quot;open&quot;) {</strong></p>
+<pre><code>return {</code></pre>
+<pre><code>label: &quot;Open&quot;,</code></pre>
+<pre><code>instruction: &quot;Prepare to stop unless legally bypassed&quot;,</code></pre>
+<pre><code>delayPenaltyMinutes: 15</code></pre>
+<pre><code>};</code></pre>
+<p><strong>}</strong></p>
+<p><strong>return {</strong></p>
+<pre><code>label: &quot;Unknown&quot;,</code></pre>
+<pre><code>instruction: &quot;Plan to stop if required&quot;,</code></pre>
+<pre><code>delayPenaltyMinutes: 15</code></pre>
+<p><strong>};</strong></p>
+<p><strong>}</strong></p>
+<p><strong>Do not tell the driver to bypass unless the enrolled legal bypass provider gives that instruction.</strong></p>
+<p>---</p>
+<h2 id="7-api-and-data-acquisition-plan">7. API and data acquisition plan</h2>
+<h3 id="phase-1-launch-ready-bridge-stack">Phase 1: Launch-ready bridge stack</h3>
+<p><strong>Start with:</strong></p>
+<ol>
+<li><strong>FHWA/NBI bulk download</strong></li>
+</ol>
+<ul>
+<li><strong>Purpose: national baseline and structure IDs.</strong></li>
+<li><strong>Refresh: annually after June 15, plus manual re-run if FHWA updates files.</strong></li>
+<li><strong>Use: QA only, not final clearance authority.</strong></li>
+<li><strong>FHWA publishes NBI bridge data submitted annually and final public highway bridge data by June 15.</strong></li>
+</ul>
+<ol>
+<li><strong>State DOT bridge / low-clearance / permit-routing feeds</strong></li>
+</ol>
+<ul>
+<li><strong>Purpose: authority layer.</strong></li>
+<li><strong>Refresh: daily where API exists; weekly where dataset is static.</strong></li>
+<li><strong>First states to prioritize: WA, CA, TX, NY, PA, IL, OH, GA, FL, NJ.</strong></li>
+<li><strong>Why: high freight traffic and high customer value.</strong></li>
+</ul>
+<ol>
+<li><strong>Local low-bridge datasets</strong></li>
+</ol>
+<ul>
+<li><strong>Purpose: urban risk validation.</strong></li>
+<li><strong>Refresh: weekly or monthly depending on source.</strong></li>
+<li><strong>Use especially in NYC, Chicago, Seattle, LA, Atlanta, Dallas, Houston.</strong></li>
+</ul>
+<ol>
+<li><strong>Commercial low-clearance provider</strong></li>
+</ol>
+<ul>
+<li><strong>Use only after audit.</strong></li>
+<li><strong>Ask for:</strong></li>
+<li><strong>API docs</strong></li>
+<li><strong>sample payload</strong></li>
+<li><strong>data provenance</strong></li>
+<li><strong>update cadence</strong></li>
+<li><strong>state coverage</strong></li>
+<li><strong>field definitions</strong></li>
+<li><strong>terms allowing commercial routing use</strong></li>
+<li><strong>SLA</strong></li>
+<li><strong>liability language</strong></li>
+</ul>
+<h3 id="phase-2-launch-ready-weigh-station-stack">Phase 2: Launch-ready weigh station stack</h3>
+<p><strong>Start with:</strong></p>
+<ol>
+<li><strong>Static official weigh station master data</strong></li>
+</ol>
+<ul>
+<li><strong>Purpose: station locations, highway, direction, operator.</strong></li>
+<li><strong>Refresh: monthly.</strong></li>
+<li><strong>This gives TruckLoop station awareness even without live status.</strong></li>
+</ul>
+<ol>
+<li><strong>Drivewyze or PrePass</strong></li>
+</ol>
+<ul>
+<li><strong>Purpose: production bypass/instruction layer.</strong></li>
+<li><strong>Refresh: per provider rules.</strong></li>
+<li><strong>Drivewyze has documented site status, eligibility, instruction, action, and delay caveats.</strong></li>
+<li><strong>PrePass has a developer portal, but you need private docs and commercial terms before implementation.</strong></li>
+</ul>
+<ol>
+<li><strong>FMCSA QCMobile</strong></li>
+</ol>
+<ul>
+<li><strong>Purpose: carrier safety/compliance context.</strong></li>
+<li><strong>Not for live station status.</strong></li>
+<li><strong>Requires active developer account and webkey.</strong></li>
+</ul>
+<ol>
+<li><strong>DAT / Trucker Path / crowd</strong></li>
+</ol>
+<ul>
+<li><strong>Purpose: advisory open/closed hints.</strong></li>
+<li><strong>Use only if licensed and proven.</strong></li>
+<li><strong>DAT and Trucker Path claim open/closed weigh-station information, but TruckLoop should treat them as advisory until API access and data rights are verified.</strong></li>
+</ul>
+<p>---</p>
+<h2 id="8-caching-strategy">8. Caching strategy</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Data type</th><th>Cache duration</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td><strong>FHWA/NBI</strong></td><td><strong>1 year</strong></td><td><strong>Annual baseline</strong></td></tr>
+<tr><td><strong>State bridge API</strong></td><td><strong>24 hours</strong></td><td><strong>Operational but not usually minute-by-minute</strong></td></tr>
+<tr><td><strong>Local low-bridge datasets</strong></td><td><strong>7–30 days</strong></td><td><strong>Usually slower-moving</strong></td></tr>
+<tr><td><strong>Temporary restrictions / work zones</strong></td><td><strong>5–15 minutes</strong></td><td><strong>Can change quickly</strong></td></tr>
+<tr><td><strong>Official live weigh status</strong></td><td><strong>5 minutes</strong></td><td><strong>Operational status changes</strong></td></tr>
+<tr><td><strong>Drivewyze/PrePass status/instruction</strong></td><td><strong>Provider-defined</strong></td><td><strong>Must follow contract/API rules</strong></td></tr>
+<tr><td><strong>DAT/Trucker Path advisory status</strong></td><td><strong>10–15 minutes</strong></td><td><strong>Volatile/crowd influenced</strong></td></tr>
+<tr><td><strong>Driver report</strong></td><td><strong>15 minutes strong, expire by 60 minutes</strong></td><td><strong>Very volatile</strong></td></tr>
+<tr><td><strong>Historical weigh-station model</strong></td><td><strong>1–2 hours</strong></td><td><strong>Prediction only</strong></td></tr>
+</tbody>
+</table></div>
+<p><strong>Important: stale data should not disappear. It should be labeled.</strong></p>
+<p><strong>Example UI labels:</strong></p>
+<ul>
+<li><strong>“Verified 4 minutes ago”</strong></li>
+<li><strong>“Official source, updated today”</strong></li>
+<li><strong>“Driver-reported 12 minutes ago”</strong></li>
+<li><strong>“Status unknown”</strong></li>
+<li><strong>“Low-confidence data”</strong></li>
+<li><strong>“Route avoided due to missing bridge clearance”</strong></li>
+</ul>
+<p>---</p>
+<h2 id="9-offline-support">9. Offline support</h2>
+<p><strong>For offline routing, TruckLoop should download a route safety package when the driver starts a trip.</strong></p>
+<p><strong>Package includes:</strong></p>
+<p><strong>{</strong></p>
+<p><strong>&quot;route_id&quot;: &quot;abc123&quot;,</strong></p>
+<p><strong>&quot;generated_at&quot;: &quot;2026-05-17T10:00:00Z&quot;,</strong></p>
+<p><strong>&quot;vehicle_profile&quot;: {</strong></p>
+<pre><code>&quot;height_ft&quot;: 13.5,</code></pre>
+<pre><code>&quot;weight_lbs&quot;: 80000,</code></pre>
+<pre><code>&quot;axles&quot;: 5,</code></pre>
+<pre><code>&quot;hazmat&quot;: false</code></pre>
+<p><strong>},</strong></p>
+<p><strong>&quot;bridge_obstacles&quot;: [],</strong></p>
+<p><strong>&quot;weigh_stations&quot;: [],</strong></p>
+<p><strong>&quot;temporary_restrictions&quot;: [],</strong></p>
+<p><strong>&quot;confidence_summary&quot;: {</strong></p>
+<pre><code>&quot;bridge_verified&quot;: true,</code></pre>
+<pre><code>&quot;weigh_station_live_status_available&quot;: false</code></pre>
+<p><strong>}</strong></p>
+<p><strong>}</strong></p>
+<p><strong>Offline behavior:</strong></p>
+<ul>
+<li><strong>Bridge restrictions remain active offline.</strong></li>
+<li><strong>If live weigh status expires offline, show “status unknown.”</strong></li>
+<li><strong>Never continue showing stale “closed” status as live.</strong></li>
+<li><strong>If route changes offline, only allow reroute inside pre-downloaded safe corridor.</strong></li>
+<li><strong>If the app cannot verify bridge clearance for a new route, mark it “not truck-verified.”</strong></li>
+</ul>
+<p>---</p>
+<h2 id="10-driver-confirmation-system">10. Driver confirmation system</h2>
+<p><strong>Yes, add driver confirmation, but only as a secondary signal.</strong></p>
+<p><strong>Use two checkmarks:</strong></p>
+<div class="table-wrap"><table>
+<thead><tr><th>UI</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>1 check</strong></td><td><strong>Driver-reported</strong></td></tr>
+<tr><td><strong>2 checks</strong></td><td><strong>Confirmed by multiple drivers or official source</strong></td></tr>
+<tr><td><strong>Shield/check</strong></td><td><strong>Official or vendor-confirmed</strong></td></tr>
+</tbody>
+</table></div>
+<p><strong>Driver confirmation rules:</strong></p>
+<p><strong>function acceptDriverConfirmation(report) {</strong></p>
+<p><strong>if (\!report.gpsWithinGeofence) return false;</strong></p>
+<p><strong>if (report.speedMph \&gt; 15 &amp;&amp; report.type \=== &quot;weigh_station_status&quot;) return false;</strong></p>
+<p><strong>if (\!report.timestamp) return false;</strong></p>
+<p><strong>return true;</strong></p>
+<p><strong>}</strong></p>
+<p><strong>For bridge reports, do not let drivers change permanent clearance directly. They can submit:</strong></p>
+<ul>
+<li><strong>“New low-clearance sign”</strong></li>
+<li><strong>“Construction under bridge”</strong></li>
+<li><strong>“Bridge strike observed”</strong></li>
+<li><strong>“Clearance sign missing”</strong></li>
+<li><strong>“Posted height different from app”</strong></li>
+</ul>
+<p><strong>Those go to manual review before affecting routing.</strong></p>
+<p><strong>For weigh stations, driver reports can affect the UI quickly, but they expire fast.</strong></p>
+<p>---</p>
+<h2 id="11-developer-implementation-sequence">11. Developer implementation sequence</h2>
+<h3 id="sprint-1-data-foundation">Sprint 1: Data foundation</h3>
+<p><strong>Build:</strong></p>
+<ul>
+<li><strong>Postgres + PostGIS</strong></li>
+<li><strong><code>bridge_obstacles</code></strong></li>
+<li><strong><code>weigh_stations</code></strong></li>
+<li><strong><code>weigh_station_status_events</code></strong></li>
+<li><strong>ingestion job framework</strong></li>
+<li><strong>source registry table</strong></li>
+</ul>
+<p><strong>CREATE TABLE data_sources (</strong></p>
+<p><strong>id UUID PRIMARY KEY DEFAULT gen_random_uuid(),</strong></p>
+<p><strong>name TEXT NOT NULL,</strong></p>
+<p><strong>source_type TEXT NOT NULL,</strong></p>
+<p><strong>authority_rank INTEGER NOT NULL,</strong></p>
+<p><strong>refresh_interval_minutes INTEGER,</strong></p>
+<p><strong>license_status TEXT,</strong></p>
+<p><strong>api_url TEXT,</strong></p>
+<p><strong>notes TEXT</strong></p>
+<p><strong>);</strong></p>
+<h3 id="sprint-2-fhwa-nbi-baseline">Sprint 2: FHWA/NBI baseline</h3>
+<p><strong>Build parser for FHWA/NBI files.</strong></p>
+<p><strong>Use it for:</strong></p>
+<ul>
+<li><strong>structure ID baseline</strong></li>
+<li><strong>national bridge coverage</strong></li>
+<li><strong>QA</strong></li>
+<li><strong>missing bridge detection</strong></li>
+</ul>
+<p><strong>Do not use it alone to approve a truck route.</strong></p>
+<h3 id="sprint-3-state-dot-bridge-adapter">Sprint 3: State DOT bridge adapter</h3>
+<p><strong>Build a reusable adapter interface:</strong></p>
+<p><strong>interface BridgeSourceAdapter {</strong></p>
+<p><strong>sourceName: string;</strong></p>
+<p><strong>fetchUpdatedRecords(): Promise\&lt;RawBridgeRecord[]\&gt;;</strong></p>
+<p><strong>normalize(record: RawBridgeRecord): BridgeObstacle;</strong></p>
+<p><strong>getRefreshIntervalMinutes(): number;</strong></p>
+<p><strong>}</strong></p>
+<p><strong>Start with one state, prove the pipeline, then add more.</strong></p>
+<h3 id="sprint-4-here-route-overlay">Sprint 4: HERE route overlay</h3>
+<p><strong>Process:</strong></p>
+<ol>
+<li><strong>Request route from HERE.</strong></li>
+<li><strong>Store polyline.</strong></li>
+<li><strong>Query bridges within route corridor.</strong></li>
+<li><strong>Map-match bridge to route segment.</strong></li>
+<li><strong>Apply truck profile.</strong></li>
+<li><strong>Block unsafe segments.</strong></li>
+<li><strong>Request alternate route if needed.</strong></li>
+<li><strong>Return explanation.</strong></li>
+</ol>
+<h3 id="sprint-5-weigh-station-master-data">Sprint 5: Weigh station master data</h3>
+<p><strong>Build station database:</strong></p>
+<ul>
+<li><strong>name</strong></li>
+<li><strong>highway</strong></li>
+<li><strong>mile marker</strong></li>
+<li><strong>direction</strong></li>
+<li><strong>coordinates</strong></li>
+<li><strong>geofence</strong></li>
+<li><strong>static hours</strong></li>
+<li><strong>source</strong></li>
+</ul>
+<h3 id="sprint-6-live-advisory-weigh-status">Sprint 6: Live/advisory weigh status</h3>
+<p><strong>Add status events from:</strong></p>
+<ul>
+<li><strong>official live feeds where available</strong></li>
+<li><strong>Drivewyze/PrePass if partnership approved</strong></li>
+<li><strong>DAT/Trucker Path only if licensed</strong></li>
+<li><strong>driver reports</strong></li>
+</ul>
+<h3 id="sprint-7-confidence-and-ui-labels">Sprint 7: Confidence and UI labels</h3>
+<p><strong>Every warning must show:</strong></p>
+<ul>
+<li><strong>source</strong></li>
+<li><strong>confidence</strong></li>
+<li><strong>last updated</strong></li>
+<li><strong>action</strong></li>
+</ul>
+<p><strong>Example:</strong></p>
+<p><strong>“Weigh station ahead: status unknown. Last official data unavailable. Plan to stop if required.”</strong></p>
+<h3 id="sprint-8-qa-and-edge-case-testing">Sprint 8: QA and edge-case testing</h3>
+<p><strong>Test:</strong></p>
+<ul>
+<li><strong>NBI says 14’6”, state says 13’3”</strong></li>
+<li><strong>Posted clearance exists but measured clearance missing</strong></li>
+<li><strong>Measured clearance exists but posted clearance lower</strong></li>
+<li><strong>NY bridge legal clearance rule</strong></li>
+<li><strong>WSDOT-style min/max clearance with no lane detail</strong></li>
+<li><strong>Missing clearance</strong></li>
+<li><strong>Work zone under bridge</strong></li>
+<li><strong>Stale weigh-station report</strong></li>
+<li><strong>Crowd says closed, official says open</strong></li>
+<li><strong>Vendor says bypass, static state data says open</strong></li>
+<li><strong>Driver offline reroute</strong></li>
+</ul>
+<p>---</p>
+<h2 id="12-final-architecture">12. Final architecture</h2>
+<pre><code>HERE Route API</code></pre>
+<pre><code>|</code></pre>
+<pre><code>v</code></pre>
+<pre><code>Route Polyline + Segments</code></pre>
+<pre><code>|</code></pre>
+<pre><code>v</code></pre>
+<pre><code>TruckLoop Safety Overlay Engine</code></pre>
+<pre><code>/                         \</code></pre>
+<pre><code>/                           \</code></pre>
+<p><strong>Bridge Clearance Engine        Weigh Station Engine</strong></p>
+<p><strong>|                              |</strong></p>
+<p><strong>State/Local DOT                 Drivewyze/PrePass</strong></p>
+<p><strong>FHWA/NBI                        State 511/DOT</strong></p>
+<p><strong>Commercial vendors              DAT/Trucker Path</strong></p>
+<p><strong>Driver reports                  Driver reports</strong></p>
+<p><strong>|                              |</strong></p>
+<p><strong>v                              v</strong></p>
+<p><strong>PostGIS Safety Database      Status Event Database</strong></p>
+<pre><code>\\                         /</code></pre>
+<pre><code>\\                       /</code></pre>
+<pre><code>v                     v</code></pre>
+<pre><code>Confidence + Conflict Resolver</code></pre>
+<pre><code>|</code></pre>
+<pre><code>v</code></pre>
+<pre><code>Final Truck-Safe Route</code></pre>
+<p>---</p>
+<h2 id="13-final-product-behavior">13. Final product behavior</h2>
+<h3 id="bridge-example">Bridge example</h3>
+<p><strong>“Route changed because original route included a 12’9” posted bridge clearance. Your vehicle profile is 13’6”. TruckLoop avoided this segment.”</strong></p>
+<h3 id="weigh-station-example">Weigh station example</h3>
+<p><strong>“Weigh station ahead. Official live status unavailable. Driver reports suggest open 8 minutes ago. Plan to stop unless your bypass device instructs otherwise.”</strong></p>
+<h3 id="strong-route-summary">Strong route summary</h3>
+<p><strong>“TruckLoop checked 42 bridge records and 3 weigh stations on this route. No low-clearance conflicts found. One weigh station has unknown status.”</strong></p>
+<p>---</p>
+<h2 id="14-what-the-developer-should-understand">14. What the developer should understand</h2>
+<p><strong>This is not a normal map feature. This is a risk engine.</strong></p>
+<p><strong>The app is not simply showing POIs. It is making route decisions that could affect:</strong></p>
+<ul>
+<li><strong>bridge strikes</strong></li>
+<li><strong>legal violations</strong></li>
+<li><strong>inspection delays</strong></li>
+<li><strong>insurance exposure</strong></li>
+<li><strong>driver trust</strong></li>
+<li><strong>app liability</strong></li>
+</ul>
+<p><strong>So the rule is simple:</strong></p>
+<p><strong>Never invent certainty. Always show source, freshness, confidence, and fallback behavior.</strong></p>
+<p>---</p>
+<h2 id="final-implementation-recommendation">Final implementation recommendation</h2>
+<p><strong>Build the launch version like this:</strong></p>
+<ol>
+<li><strong>Use HERE for routing.</strong></li>
+<li><strong>Use FHWA/NBI only for national bridge baseline and QA.</strong></li>
+<li><strong>Prioritize state/local DOT bridge data for the first launch states.</strong></li>
+<li><strong>Create your own PostGIS bridge/restriction database.</strong></li>
+<li><strong>Treat bridge clearance as a hard blocker.</strong></li>
+<li><strong>Use Drivewyze or PrePass for real bypass workflows if partnership/API access is approved.</strong></li>
+<li><strong>Use DAT/Trucker Path/crowd only as advisory until audited.</strong></li>
+<li><strong>Use FMCSA QCMobile for carrier/compliance context, not live station status.</strong></li>
+<li><strong>Cache aggressively, but label stale data clearly.</strong></li>
+<li><strong>When sources disagree, choose the safest/lowest clearance and explain it to the driver.</strong></li>
+</ol>
+<p><strong>That becomes TruckLoop’s defensible source of truth:</strong></p>
+<p><strong>Official state/local data for bridge safety. FHWA/NBI for national baseline. Vendor/e-screening data for weigh-station operations. Crowdsourcing for awareness. Conservative fallback for everything uncertain.</strong></p>
+<h3 id="project-goal">Project goal</h3>
+<p>We are building a feature called <strong>TruckLoop Road Intel</strong>.</p>
+<p>TruckLoop already uses <strong>HERE</strong> for navigation and fuel. Do not rebuild navigation. Do not rebuild fuel. Your job is to build a separate intelligence layer that sits on top of the HERE route.</p>
+<p>This feature only covers three things:</p>
+<ol>
+<li>Real-time or near-real-time truck parking availability</li>
+<li>Safety risk alerts near stops</li>
+<li>Weigh station information and driver-reported delays</li>
+</ol>
+<p>This scope is intentionally narrowed from the larger Road Intel concept. The approved version is parking, safety, and weigh stations only.</p>
+<p>The simple product idea is:</p>
+<p>Before a truck driver reaches a stop, TruckLoop should warn them if parking may be full, the area may be risky, or a weigh station ahead has recent delay reports.</p>
+<p>This is not a social feed. This is not a random list of map pins. This is a <strong>route-based alert system</strong>.</p>
+<p>---</p>
+<h2 id="trucking-background-you-need-to-understand">Trucking background you need to understand</h2>
+<h3 id="why-truck-parking-matters">Why truck parking matters</h3>
+<p>Truck drivers cannot park anywhere. A semi-truck is large, regulated, and often carrying valuable cargo. If the driver reaches a truck stop at night and parking is full, they may lose time, violate rest requirements, or park somewhere unsafe.</p>
+<p>So we are not just showing “parking locations.” We are trying to answer:</p>
+<p>Can the driver actually park there right now? How fresh is the data? Can we trust it? Did another TruckLoop driver confirm it?</p>
+<h3 id="why-safety-alerts-matter">Why safety alerts matter</h3>
+<p>Truckers care about where they stop, especially overnight. Risks include theft, cargo theft, assault, poor lighting, and unsafe parking lots.</p>
+<p>We must not use inflammatory language like:</p>
+<p>dangerous neighborhood gang area brothel area do not stop here</p>
+<p>Use neutral product language:</p>
+<p>Safety caution area Higher theft reports nearby Driver-reported risk area Use caution overnight Safer stop available ahead</p>
+<h3 id="why-weigh-stations-matter">Why weigh stations matter</h3>
+<p>A weigh station is a highway inspection/checkpoint for commercial trucks. Trucks may be required to pull in so authorities can check weight, safety, permits, and compliance. This can delay the driver.</p>
+<p>For launch, we are not providing legal bypass instructions. We are only showing:</p>
+<p>There is a weigh station ahead. Drivers recently reported whether it was open, closed, or delayed. Follow posted signs and legal requirements.</p>
+<p>Do not say “bypass approved” unless we later integrate with an official bypass provider.</p>
+<p>---</p>
+<h2 id="high-level-architecture">High-level architecture</h2>
+<p>HERE gives us the route. TruckLoop Road Intel checks important things near that route.</p>
+<p>HERE Routing API supports truck routing and can return route shape information such as a flexible polyline. Use that route shape as the base for our Road Intel search corridor. (<a href="https://docs.here.com/routing/docs/routing-intro" target="_blank" rel="noreferrer">HERE Docs</a>)</p>
+<p>The flow:</p>
+<p>Driver creates route in HERE</p>
+<pre><code>↓</code></pre>
+<p>Backend receives HERE route polyline</p>
+<pre><code>↓</code></pre>
+<p>Backend builds a search corridor around the route</p>
+<pre><code>↓</code></pre>
+<p>Backend checks parking, safety, and weigh station data near the route</p>
+<pre><code>↓</code></pre>
+<p>Backend normalizes everything into one Road Intel format</p>
+<pre><code>↓</code></pre>
+<p>Mobile app displays clean alert cards</p>
+<p>---</p>
+<h2 id="what-to-build">What to build</h2>
+<p>Build three backend providers:</p>
+<ol>
+<li>ParkingAvailabilityProvider</li>
+<li>SafetyRiskProvider</li>
+<li>WeighStationProvider</li>
+</ol>
+<p>All three providers must return the same internal alert structure.</p>
+<p>Do not make three separate UI systems. The mobile app should receive one clean list of Road Intel alerts.</p>
+<p>---</p>
+<h2 id="shared-road-intel-response-format">Shared Road Intel response format</h2>
+<p>Every alert should look like this:</p>
+<p>{</p>
+<pre><code>&quot;id&quot;: &quot;uuid&quot;,
+&quot;type&quot;: &quot;parking | safety | weigh_station&quot;,
+&quot;title&quot;: &quot;string&quot;,
+&quot;message&quot;: &quot;string&quot;,
+&quot;severity&quot;: &quot;info | warning | high&quot;,
+&quot;confidence&quot;: &quot;low | medium | high&quot;,
+&quot;source&quot;: &quot;string&quot;,
+&quot;source_timestamp&quot;: &quot;2026-05-15T12:30:00Z&quot;,
+&quot;expires_at&quot;: &quot;2026-05-15T12:35:00Z&quot;,
+&quot;location&quot;: {
+&quot;id&quot;: &quot;uuid&quot;,
+&quot;name&quot;: &quot;string&quot;,
+&quot;lat&quot;: 0,
+&quot;lon&quot;: 0,
+&quot;highway&quot;: &quot;string&quot;,
+&quot;direction&quot;: &quot;eastbound | westbound | northbound | southbound | unknown&quot;
+},
+&quot;driver_confirmation&quot;: {
+&quot;confirmed_count&quot;: 0,
+&quot;last_confirmed_at&quot;: &quot;2026-05-15T12:28:00Z&quot;,
+&quot;status&quot;: &quot;confirmed | disputed | no_recent_confirmation&quot;
+},
+&quot;actions&quot;: [
+{
+&quot;label&quot;: &quot;Show alternatives&quot;,
+&quot;action&quot;: &quot;show_alternatives&quot;
+}
+]
+}</code></pre>
+<p>---</p>
+<h2 id="module-1-parkingavailabilityprovider">Module 1: ParkingAvailabilityProvider</h2>
+<h3 id="purpose">Purpose</h3>
+<p>This module tells the driver whether truck parking is available near the route.</p>
+<h3 id="why-it-matters">Why it matters</h3>
+<p>A regular car can park almost anywhere. A semi-truck cannot. Parking availability is one of the most painful problems for truck drivers, especially at night.</p>
+<h3 id="data-source">Data source</h3>
+<p>Use <strong>TPIMS / state truck parking availability feeds</strong> where available.</p>
+<p>The TPIMS developer spec says the feed is JSON for third-party app developers. It includes a dynamic public feed, static public feed, and archive feed. The dynamic public feed is updated every one to five minutes and includes fields like <code>siteId</code>, <code>timeStamp</code>, and <code>reportedAvailable</code>. (<a href="https://trucksparkhere.com/wp-content/uploads/2019/01/TPIMS_TruckParking_Data_Interface_App_Developers_V1.1.pdf" target="_blank" rel="noreferrer">Trucks Park Here</a>)</p>
+<p>Important:</p>
+<p>TPIMS is not national. It is state/corridor based. Use it where available. Fallback to driver confirmation where not available.</p>
+<h3 id="input">Input</h3>
+<p>{</p>
+<pre><code>&quot;route_polyline&quot;: &quot;HERE flexible polyline&quot;,
+&quot;corridor_miles&quot;: 25,
+&quot;current_driver_location&quot;: {
+&quot;lat&quot;: 0,
+&quot;lon&quot;: 0
+}
+}</code></pre>
+<h3 id="output-example">Output example</h3>
+<p>{</p>
+<pre><code>&quot;id&quot;: &quot;uuid&quot;,
+&quot;type&quot;: &quot;parking&quot;,
+&quot;title&quot;: &quot;Parking available ahead&quot;,
+&quot;message&quot;: &quot;8 truck parking spaces reported available. Official feed updated 5 minutes ago.&quot;,
+&quot;severity&quot;: &quot;info&quot;,
+&quot;confidence&quot;: &quot;high&quot;,
+&quot;source&quot;: &quot;TPIMS&quot;,
+&quot;source_timestamp&quot;: &quot;2026-05-15T12:30:00Z&quot;,
+&quot;expires_at&quot;: &quot;2026-05-15T12:35:00Z&quot;,
+&quot;location&quot;: {
+&quot;id&quot;: &quot;uuid&quot;,
+&quot;name&quot;: &quot;I-80 Rest Area Eastbound&quot;,
+&quot;lat&quot;: 41.12345,
+&quot;lon&quot;: -91.12345,
+&quot;highway&quot;: &quot;I-80&quot;,
+&quot;direction&quot;: &quot;eastbound&quot;
+},
+&quot;driver_confirmation&quot;: {
+&quot;confirmed_count&quot;: 2,
+&quot;last_confirmed_at&quot;: &quot;2026-05-15T12:28:00Z&quot;,
+&quot;status&quot;: &quot;confirmed&quot;
+},
+&quot;actions&quot;: [
+{
+&quot;label&quot;: &quot;Show alternatives&quot;,
+&quot;action&quot;: &quot;show_alternatives&quot;
+}
+]
+}</code></pre>
+<h3 id="parking-status-rules">Parking status rules</h3>
+<p>15+ spaces available \= good 5–14 spaces available \= limited 1–4 spaces available \= critical 0 spaces available \= full official data older than 10 minutes \= stale no official data \= driver-only</p>
+<h3 id="ui-copy">UI copy</h3>
+<p>Good examples:</p>
+<p>Parking Ahead 8 spaces available Official feed updated 5 minutes ago Confirmed by 2 drivers Confidence: High</p>
+<p>Bad examples:</p>
+<p>Guaranteed parking Parking will be available Always has space</p>
+<p>Never guarantee parking.</p>
+<p>---</p>
+<h2 id="module-2-safetyriskprovider">Module 2: SafetyRiskProvider</h2>
+<h3 id="purpose-2">Purpose</h3>
+<p>This module warns drivers about higher-risk areas near planned stops or parking locations.</p>
+<h3 id="why-it-matters-2">Why it matters</h3>
+<p>Truck drivers often stop overnight with cargo, personal belongings, and expensive equipment. A stop may look fine on a map but have recent theft, vehicle break-in, or assault reports nearby.</p>
+<h3 id="data-source-2">Data source</h3>
+<p>Use <strong>CrimeoMeter</strong> first.</p>
+<p>CrimeoMeter’s Crime Data API allows requests for crime incidents by latitude, longitude, date range, and distance, using an API key. (<a href="https://www.crimeometer.com/crime-data-api" target="_blank" rel="noreferrer">CrimeoMeter</a>)</p>
+<p>CrimeoMeter’s Crime Stats API can return crime statistics and a safety/crime index for a specific location, based on lat/long, distance, and time period. (<a href="https://www.crimeometer.com/crime-stats-api" target="_blank" rel="noreferrer">CrimeoMeter</a>)</p>
+<h3 id="important-interpretation">Important interpretation</h3>
+<p>This is not a live police scanner.</p>
+<p>Treat it as:</p>
+<p>recent incident data historical risk pattern area-level safety score driver-reported safety feedback</p>
+<p>The most real-time safety signal will come from TruckLoop driver reports.</p>
+<h3 id="input-2">Input</h3>
+<p>{</p>
+<pre><code>&quot;planned_stops&quot;: [
+{
+&quot;location_id&quot;: &quot;uuid&quot;,
+&quot;name&quot;: &quot;Truck Stop Name&quot;,
+&quot;lat&quot;: 0,
+&quot;lon&quot;: 0
+}
+],
+&quot;radius_miles&quot;: 0.5,
+&quot;lookback_days&quot;: 30
+}</code></pre>
+<h3 id="output-example-2">Output example</h3>
+<p>{</p>
+<pre><code>&quot;id&quot;: &quot;uuid&quot;,
+&quot;type&quot;: &quot;safety&quot;,
+&quot;title&quot;: &quot;Safety caution near this stop&quot;,
+&quot;message&quot;: &quot;Higher theft reports were found near this stop. Drivers recommend using caution overnight.&quot;,
+&quot;severity&quot;: &quot;warning&quot;,
+&quot;confidence&quot;: &quot;medium&quot;,
+&quot;source&quot;: &quot;CrimeoMeter + TruckLoop driver reports&quot;,
+&quot;source_timestamp&quot;: &quot;2026-05-15T10:00:00Z&quot;,
+&quot;expires_at&quot;: &quot;2026-05-16T10:00:00Z&quot;,
+&quot;location&quot;: {
+&quot;id&quot;: &quot;uuid&quot;,
+&quot;name&quot;: &quot;Truck Stop Near Route&quot;,
+&quot;lat&quot;: 39.12345,
+&quot;lon&quot;: -94.12345,
+&quot;highway&quot;: &quot;I-70&quot;,
+&quot;direction&quot;: &quot;unknown&quot;
+},
+&quot;driver_confirmation&quot;: {
+&quot;confirmed_count&quot;: 3,
+&quot;last_confirmed_at&quot;: &quot;2026-05-15T08:22:00Z&quot;,
+&quot;status&quot;: &quot;confirmed&quot;
+},
+&quot;actions&quot;: [
+{
+&quot;label&quot;: &quot;Show safer stop&quot;,
+&quot;action&quot;: &quot;show_safer_stop&quot;
+}
+]
+}</code></pre>
+<h3 id="risk-scoring">Risk scoring</h3>
+<p>Start simple.</p>
+<p>Safety risk score \= recent theft incidents + motor vehicle theft incidents + violent incidents + driver unsafe reports + nighttime stop penalty</p>
+<p>Suggested levels:</p>
+<p>0–30 \= low 31–60 \= medium 61–80 \= high 81–100 \= severe</p>
+<h3 id="ui-copy-2">UI copy</h3>
+<p>Good examples:</p>
+<p>Safety Note Higher theft reports near this stop. Drivers recommend caution overnight. Safer stop available 12 miles ahead.</p>
+<p>Bad examples:</p>
+<p>Dangerous area Gang area Brothel area Do not stop here</p>
+<p>The app should advise, not accuse or scare.</p>
+<p>---</p>
+<h2 id="module-3-weighstationprovider">Module 3: WeighStationProvider</h2>
+<h3 id="purpose-3">Purpose</h3>
+<p>This module tells the driver about weigh stations ahead and recent driver-reported delays.</p>
+<h3 id="why-it-matters-3">Why it matters</h3>
+<p>Weigh stations can delay truck drivers. They also create stress because the driver needs to know what is coming up and prepare.</p>
+<h3 id="data-source-3">Data source</h3>
+<p>For launch, use:</p>
+<p>static weigh station locations driver-reported open/closed status driver-reported delay driver confirmation timestamps</p>
+<p>Drivewyze is a real weigh station bypass and safety ecosystem, but official bypass/status data should be treated as a future partner integration, not a free public wait-time API. Drivewyze describes weigh stations as part of commercial truck compliance and notes that bypass programs help eligible trucks legally skip stations under certain conditions. (<a href="https://drivewyze.com/resources/guides/weigh-station-bypass-101/" target="_blank" rel="noreferrer">Drivewyze</a>)</p>
+<p>Drivewyze also has a Safety+ Insights “site visits” model where each site visit includes where/when the visit happened, the instruction shown to the driver, and the action taken, which confirms that station/zone event data exists but requires the right relationship/access. (<a href="https://drivewyze.com/help/about-safety-site-visits/" target="_blank" rel="noreferrer">Drivewyze</a>)</p>
+<h3 id="launch-rule">Launch rule</h3>
+<p>Do not promise official weigh station status unless we have official access.</p>
+<p>For launch, use language like:</p>
+<p>Drivers report delay Drivers report open Drivers report closed Last confirmed 18 minutes ago</p>
+<h3 id="input-3">Input</h3>
+<p>{</p>
+<pre><code>&quot;route_polyline&quot;: &quot;HERE flexible polyline&quot;,
+&quot;lookahead_miles&quot;: 100,
+&quot;current_driver_location&quot;: {
+&quot;lat&quot;: 0,
+&quot;lon&quot;: 0
+}
+}</code></pre>
+<h3 id="output-example-3">Output example</h3>
+<p>{</p>
+<pre><code>&quot;id&quot;: &quot;uuid&quot;,
+&quot;type&quot;: &quot;weigh_station&quot;,
+&quot;title&quot;: &quot;Weigh station ahead&quot;,
+&quot;message&quot;: &quot;Drivers report a 15–30 minute delay. Last confirmed 18 minutes ago.&quot;,
+&quot;severity&quot;: &quot;warning&quot;,
+&quot;confidence&quot;: &quot;medium&quot;,
+&quot;source&quot;: &quot;TruckLoop driver reports&quot;,
+&quot;source_timestamp&quot;: &quot;2026-05-15T12:22:00Z&quot;,
+&quot;expires_at&quot;: &quot;2026-05-15T12:37:00Z&quot;,
+&quot;location&quot;: {
+&quot;id&quot;: &quot;uuid&quot;,
+&quot;name&quot;: &quot;I-80 Eastbound Weigh Station&quot;,
+&quot;lat&quot;: 41.12345,
+&quot;lon&quot;: -91.12345,
+&quot;highway&quot;: &quot;I-80&quot;,
+&quot;direction&quot;: &quot;eastbound&quot;
+},
+&quot;driver_confirmation&quot;: {
+&quot;confirmed_count&quot;: 5,
+&quot;last_confirmed_at&quot;: &quot;2026-05-15T12:22:00Z&quot;,
+&quot;status&quot;: &quot;confirmed&quot;
+},
+&quot;actions&quot;: [
+{
+&quot;label&quot;: &quot;Remind me at 2 miles&quot;,
+&quot;action&quot;: &quot;set_weigh_station_reminder&quot;
+}
+]
+}</code></pre>
+<h3 id="driver-prompt-after-passing-a-weigh-station">Driver prompt after passing a weigh station</h3>
+<p>Trigger this only after the driver passes the geofence. Do not interrupt while driving.</p>
+<p>What happened at this weigh station?</p>
+<p>Closed / bypassed No delay 5–15 min 15–30 min 30+ min Not sure</p>
+<h3 id="ui-copy-3">UI copy</h3>
+<p>Good examples:</p>
+<p>Weigh Station Ahead 12 miles ahead on I-80 Eastbound Drivers report: 15–30 min delay Last confirmed: 18 minutes ago Confidence: Medium</p>
+<p>Bad examples:</p>
+<p>Bypass approved Skip this station Officially closed Guaranteed delay</p>
+<p>Unless we have official partner access, do not use official/legal wording.</p>
+<p>---</p>
+<h2 id="route-corridor-logic">Route corridor logic</h2>
+<p>Because TruckLoop already uses HERE, the route should come from HERE.</p>
+<p>Backend process:</p>
+<ol>
+<li>Get route from HERE.</li>
+<li>Request route geometry/polyline.</li>
+<li>Decode or process the polyline.</li>
+<li>Build search corridors around the route.</li>
+<li>Query only parking, safety, and weigh station data inside those corridors.</li>
+<li>Return the highest-value alerts.</li>
+</ol>
+<p>Recommended corridor widths:</p>
+<p>Parking: 10–25 miles from route</p>
+<p>Safety: 0.5–2 miles around planned stops and parking options</p>
+<p>Weigh stations: directly on route, with 100-mile lookahead</p>
+<p>Do not show too many alerts.</p>
+<p>Suggested limits:</p>
+<p>Parking: next 3 useful parking options</p>
+<p>Safety: only medium/high risk near planned stops</p>
+<p>Weigh stations: next 1–3 weigh stations ahead</p>
+<p>---</p>
+<h2 id="database-schema">Database schema</h2>
+<h3 id="road-intel-locations">road_intel_locations</h3>
+<pre><code>CREATE TABLE road_intel_locations (
+id UUID PRIMARY KEY,
+name TEXT NOT NULL,
+type TEXT NOT NULL, -- parking, safety_zone, weigh_station
+latitude DOUBLE PRECISION NOT NULL,
+longitude DOUBLE PRECISION NOT NULL,
+highway TEXT,
+direction TEXT,
+state TEXT,
+source TEXT,
+source_location_id TEXT,
+created_at TIMESTAMP DEFAULT NOW(),
+updated_at TIMESTAMP DEFAULT NOW()</code></pre>
+<p>);</p>
+<h3 id="road-intel-events">road_intel_events</h3>
+<pre><code>CREATE TABLE road_intel_events (
+id UUID PRIMARY KEY,
+location_id UUID REFERENCES road_intel_locations(id),
+type TEXT NOT NULL, -- parking, safety, weigh_station
+title TEXT NOT NULL,
+message TEXT NOT NULL,
+severity TEXT NOT NULL, -- info, warning, high
+confidence TEXT NOT NULL, -- low, medium, high
+source TEXT NOT NULL,
+source_timestamp TIMESTAMP,
+expires_at TIMESTAMP,
+payload JSONB,
+created_at TIMESTAMP DEFAULT NOW()</code></pre>
+<p>);</p>
+<h3 id="driver-confirmations">driver_confirmations</h3>
+<pre><code>CREATE TABLE driver_confirmations (
+id UUID PRIMARY KEY,
+driver_id UUID,
+location_id UUID REFERENCES road_intel_locations(id),
+confirmation_type TEXT NOT NULL,
+status TEXT NOT NULL,
+notes TEXT,
+created_at TIMESTAMP DEFAULT NOW()</code></pre>
+<p>);</p>
+<p>Allowed confirmation types:</p>
+<p>parking_available parking_limited parking_full safe_area unsafe_area weigh_station_open weigh_station_closed weigh_station_delay</p>
+<p>---</p>
+<h2 id="cache-rules">Cache rules</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Module</th><th>Cache duration</th><th>Stale rule</th></tr></thead>
+<tbody>
+<tr><td>TPIMS parking</td><td>2–5 minutes</td><td>mark stale after 10 minutes</td></tr>
+<tr><td>Driver parking reports</td><td>immediate</td><td>expire confidence after 30 minutes</td></tr>
+<tr><td>CrimeoMeter incident data</td><td>24 hours</td><td>refresh daily or when route is created</td></tr>
+<tr><td>Driver safety reports</td><td>immediate</td><td>reduce confidence after 7 days</td></tr>
+<tr><td>Weigh station driver reports</td><td>5–15 minutes</td><td>mark stale after 30 minutes</td></tr>
+<tr><td>Static weigh station locations</td><td>30 days</td><td>refresh monthly</td></tr>
+</tbody>
+</table></div>
+<p>---</p>
+<h2 id="confidence-scoring">Confidence scoring</h2>
+<p>Every alert needs a confidence value.</p>
+<h3 id="high-confidence">High confidence</h3>
+<p>Use when:</p>
+<p>official/provider data is fresh and/or multiple drivers recently confirmed it</p>
+<p>Example:</p>
+<p>TPIMS updated 4 minutes ago + 2 drivers confirmed parking.</p>
+<h3 id="medium-confidence">Medium confidence</h3>
+<p>Use when:</p>
+<p>official data is available but no driver confirmation or driver reports exist but are limited</p>
+<p>Example:</p>
+<p>Crime score is elevated but no recent TruckLoop driver report.</p>
+<h3 id="low-confidence">Low confidence</h3>
+<p>Use when:</p>
+<p>data is old driver reports conflict official feed is unavailable</p>
+<p>Example:</p>
+<p>One driver reported parking was full 45 minutes ago.</p>
+<p>---</p>
+<h2 id="api-behavior">API behavior</h2>
+<p>Create one endpoint:</p>
+<pre><code>POST /api/road-intel/route</code></pre>
+<p>Request:</p>
+<p>{</p>
+<pre><code>&quot;driver_id&quot;: &quot;uuid&quot;,
+&quot;route_id&quot;: &quot;uuid&quot;,
+&quot;route_polyline&quot;: &quot;HERE flexible polyline&quot;,
+&quot;current_location&quot;: {
+&quot;lat&quot;: 0,
+&quot;lon&quot;: 0
+},
+&quot;planned_stops&quot;: [
+{
+&quot;name&quot;: &quot;Truck Stop Name&quot;,
+&quot;lat&quot;: 0,
+&quot;lon&quot;: 0
+}
+]
+}</code></pre>
+<p>Response:</p>
+<p>{</p>
+<pre><code>&quot;route_id&quot;: &quot;uuid&quot;,
+&quot;generated_at&quot;: &quot;2026-05-15T12:30:00Z&quot;,
+&quot;alerts&quot;: [
+{
+&quot;id&quot;: &quot;uuid&quot;,
+&quot;type&quot;: &quot;parking&quot;,
+&quot;title&quot;: &quot;Parking available ahead&quot;,
+&quot;message&quot;: &quot;8 spaces reported available. Updated 5 minutes ago.&quot;,
+&quot;severity&quot;: &quot;info&quot;,
+&quot;confidence&quot;: &quot;high&quot;,
+&quot;source&quot;: &quot;TPIMS&quot;,
+&quot;source_timestamp&quot;: &quot;2026-05-15T12:25:00Z&quot;,
+&quot;expires_at&quot;: &quot;2026-05-15T12:35:00Z&quot;
+}
+]
+}</code></pre>
+<p>---</p>
+<h2 id="mobile-ui-requirements">Mobile UI requirements</h2>
+<p>Build one reusable card component:</p>
+<p>RoadIntelCard</p>
+<p>Card fields:</p>
+<p>type title message severity confidence source last_updated driver_confirmation primary_action secondary_action</p>
+<p>Example card:</p>
+<p>Parking Ahead</p>
+<p>8 spaces available Official feed updated 5 minutes ago Confirmed by 2 drivers Confidence: High</p>
+<p>[Show alternatives]</p>
+<p>Another example:</p>
+<p>Safety Note</p>
+<p>Higher theft reports near this stop. Drivers recommend caution overnight. Safer stop available 12 miles ahead.</p>
+<p>[Show safer stop]</p>
+<p>Another example:</p>
+<p>Weigh Station Ahead</p>
+<p>12 miles ahead on I-80 Eastbound Drivers report: 15–30 min delay Last confirmed: 18 minutes ago</p>
+<p>[Remind me at 2 miles]</p>
+<p>---</p>
+<h2 id="what-not-to-build">What not to build</h2>
+<p>Do not build these right now:</p>
+<p>fuel pricing fuel quality detention truck stop reviews restaurant reviews shower scores load board integrations DAT/Coyote integrations PrePass bypass approval Drivewyze bypass approval</p>
+<p>We use HERE for navigation and fuel. This feature is only:</p>
+<p>parking safety weigh stations</p>
+<p>---</p>
+<h2 id="implementation-order">Implementation order</h2>
+<h3 id="step-1-mock-data-first">Step 1: Mock data first</h3>
+<p>Before connecting APIs, create fake parking, safety, and weigh station alerts.</p>
+<p>Goal:</p>
+<p>Make the UI and backend contract work first.</p>
+<h3 id="step-2-here-route-corridor">Step 2: HERE route corridor</h3>
+<p>Use the HERE route polyline and build a search corridor.</p>
+<p>Goal:</p>
+<p>Only search near the driver’s actual route.</p>
+<h3 id="step-3-static-locations">Step 3: Static locations</h3>
+<p>Load basic location data:</p>
+<p>parking areas truck rest areas weigh stations</p>
+<p>Goal:</p>
+<p>The app knows what locations exist near the route.</p>
+<h3 id="step-4-driver-confirmations">Step 4: Driver confirmations</h3>
+<p>Add the ability for drivers to confirm:</p>
+<p>parking available/full area safe/unsafe weigh station open/closed/delayed</p>
+<p>Goal:</p>
+<p>TruckLoop starts building its own proprietary data.</p>
+<h3 id="step-5-tpims-parking">Step 5: TPIMS parking</h3>
+<p>Add official parking availability where supported.</p>
+<p>Goal:</p>
+<p>Show real-time parking where official feeds exist.</p>
+<h3 id="step-6-safety-api">Step 6: Safety API</h3>
+<p>Add CrimeoMeter for safety/risk scoring.</p>
+<p>Goal:</p>
+<p>Warn drivers about risk near planned stops.</p>
+<h3 id="step-7-weigh-station-reporting">Step 7: Weigh station reporting</h3>
+<p>Add geofenced prompts after the driver passes a weigh station.</p>
+<p>Goal:</p>
+<p>Build fresh driver-reported station delay data.</p>
+<p>---</p>
+<h2 id="final-plain-english-instruction">Final plain-English instruction</h2>
+<p>Build <strong>TruckLoop Road Intel</strong> as a route-based alert system.</p>
+<p>The driver creates a route using HERE. We take that route and check only three things near it:</p>
+<ol>
+<li>Is truck parking available?</li>
+<li>Is the stop or area risky?</li>
+<li>Is there a weigh station ahead with recent reports?</li>
+</ol>
+<p>Every alert must tell the driver:</p>
+<p>what is happening why it matters where it is how fresh the data is where the data came from how confident we are whether drivers confirmed it</p>
+<p>The goal is not to overwhelm the driver.</p>
+<p>The goal is to help the driver make better decisions before they reach the problem.</p>
+<p>Use this product wording:</p>
+<p>TruckLoop Road Intel Know what is ahead before you stop.</p>
+            </div>
+          </details>
+          <p class="footer-note">Generated from Truckloop Implimentation.md. Rebuild with <code>node docs/build-road-intel-docs.mjs</code>.</p>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

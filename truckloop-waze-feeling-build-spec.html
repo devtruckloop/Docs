@@ -1,0 +1,1049 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TruckLoop Developer Build Spec: Waze Feeling for Truckers</title>
+  <style>
+    :root {
+      --navy: #0a1530;
+      --navy-mid: #1a2a52;
+      --primary: #5645d4;
+      --primary-deep: #3a2a99;
+      --orange: #dd5b00;
+      --green: #1aae39;
+      --teal: #2a9d99;
+      --rose: #fde0ec;
+      --mint: #d9f3e1;
+      --lavender: #e6e0f5;
+      --sky: #dcecfa;
+      --peach: #ffe8d4;
+      --yellow: #fef7d6;
+      --surface: #f6f5f4;
+      --canvas: #ffffff;
+      --hairline: #e5e3df;
+      --hairline-strong: #c8c4be;
+      --ink: #1a1a1a;
+      --charcoal: #37352f;
+      --slate: #5d5b54;
+      --steel: #787671;
+      --radius: 8px;
+      --sidebar: 304px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--canvas);
+      line-height: 1.55;
+    }
+    a { color: #0075de; }
+    code, pre { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
+    code { font-size: .92em; }
+
+    .shell {
+      display: grid;
+      grid-template-columns: var(--sidebar) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      padding: 20px;
+      color: #fff;
+      background: var(--navy);
+    }
+    .brand {
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255,255,255,.16);
+    }
+    .brand strong { display: block; font-size: 18px; line-height: 1.2; }
+    .brand span { display: block; margin-top: 8px; color: #a4a097; font-size: 13px; }
+    #search {
+      width: 100%;
+      height: 44px;
+      margin: 18px 0;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.08);
+      color: #fff;
+      padding: 0 12px;
+      font: inherit;
+    }
+    #search::placeholder { color: #cfc8e8; }
+    nav { display: grid; gap: 4px; }
+    nav a {
+      color: #f0edff;
+      text-decoration: none;
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    nav a:hover, nav a.active { background: rgba(255,255,255,.12); }
+    nav a.dimmed { opacity: .4; }
+    main { min-width: 0; }
+    header {
+      background: var(--navy);
+      color: #fff;
+    }
+    .topbar, .hero, .content {
+      width: min(1180px, calc(100% - 56px));
+      margin: 0 auto;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 0;
+      border-bottom: 1px solid rgba(255,255,255,.14);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.22);
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .pill.primary { background: var(--primary); border-color: var(--primary); }
+    .hero { padding: 48px 0 58px; }
+    .eyebrow {
+      margin: 0 0 12px;
+      color: #d6b6f6;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    h1 {
+      max-width: 980px;
+      margin: 0;
+      font-size: clamp(38px, 6vw, 72px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+    .hero p {
+      max-width: 900px;
+      margin: 18px 0 0;
+      color: #d8d3e9;
+      font-size: 18px;
+    }
+    .content { padding: 42px 0 96px; }
+    section {
+      scroll-margin-top: 24px;
+      padding: 32px 0;
+      border-bottom: 1px solid var(--hairline);
+      transition: opacity .15s ease;
+    }
+    section.muted { opacity: .2; }
+    h2 {
+      margin: 0 0 14px;
+      color: var(--charcoal);
+      font-size: clamp(28px, 3vw, 42px);
+      line-height: 1.16;
+      letter-spacing: 0;
+    }
+    h3 { margin: 24px 0 10px; color: var(--charcoal); font-size: 22px; line-height: 1.3; }
+    h4 { margin: 18px 0 8px; color: var(--charcoal); font-size: 17px; }
+    p { margin: 0 0 14px; }
+    ul, ol { margin: 0 0 16px; padding-left: 22px; }
+    li { margin: 6px 0; }
+    .lead { max-width: 900px; color: var(--slate); font-size: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 18px 0; }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card {
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 18px;
+    }
+    .card h3, .card h4 { margin-top: 0; }
+    .mint { background: var(--mint); }
+    .rose { background: var(--rose); }
+    .lavender { background: var(--lavender); }
+    .sky { background: var(--sky); }
+    .peach { background: var(--peach); }
+    .yellow { background: var(--yellow); }
+    .callout {
+      margin: 18px 0;
+      border: 1px solid var(--hairline);
+      border-left: 5px solid var(--primary);
+      border-radius: var(--radius);
+      background: var(--lavender);
+      padding: 18px;
+    }
+    .callout.critical { border-left-color: #e03131; background: var(--rose); }
+    .callout.safe { border-left-color: var(--green); background: var(--mint); }
+    .table-wrap { overflow-x: auto; margin: 16px 0; border: 1px solid var(--hairline); border-radius: var(--radius); }
+    table { width: 100%; min-width: 760px; border-collapse: collapse; background: #fff; }
+    th, td { padding: 12px 13px; border-bottom: 1px solid var(--hairline); text-align: left; vertical-align: top; font-size: 14px; }
+    th { background: var(--surface); color: var(--steel); text-transform: uppercase; letter-spacing: .06em; font-size: 12px; }
+    tr:last-child td { border-bottom: 0; }
+    pre {
+      overflow: auto;
+      margin: 16px 0;
+      padding: 16px;
+      border-radius: 6px;
+      border: 1px solid #d6b6f6;
+      background: var(--lavender);
+      color: var(--charcoal);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    p code, li code, td code {
+      padding: 2px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--primary-deep);
+    }
+    .source-list li { margin-bottom: 10px; }
+    @media (max-width: 1040px) {
+      .shell { grid-template-columns: 1fr; }
+      aside { position: static; height: auto; }
+      nav, .grid, .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 700px) {
+      .topbar, .hero, .content { width: min(100% - 32px, 1180px); }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      nav, .grid, .grid.two { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand">
+        <strong>TruckLoop Build Spec</strong>
+        <span>Waze feeling for truckers. No timeline. No fluff.</span>
+      </div>
+      <input id="search" type="search" placeholder="Search spec">
+      <nav id="nav">
+        <a href="#principle">Principle</a>
+        <a href="#loops">4 Core Loops</a>
+        <a href="#modules">Required Modules</a>
+        <a href="#profile">Truck Profile</a>
+        <a href="#routing">Truck-Safe Routing</a>
+        <a href="#session">Active Session</a>
+        <a href="#corridor">Corridor Scanner</a>
+        <a href="#sources">Data Sources</a>
+        <a href="#alerts">Alert Object</a>
+        <a href="#severity">Severity Engine</a>
+        <a href="#voice-mode">Voice-First Mode</a>
+        <a href="#reports">Community Reports</a>
+        <a href="#voice-reporting">Voice Reporting</a>
+        <a href="#verification">Verification</a>
+        <a href="#trust">Trust Score</a>
+        <a href="#gamification">Gamification</a>
+        <a href="#presence">Live Presence</a>
+        <a href="#parking">Parking + HOS</a>
+        <a href="#weigh">Weigh Stations</a>
+        <a href="#guardrails">Route Failure</a>
+        <a href="#mountain">Mountain Safety</a>
+        <a href="#weather">Weather</a>
+        <a href="#delivery">Delivery Rules</a>
+        <a href="#dedupe">Duplicate Suppression</a>
+        <a href="#backend">Backend</a>
+        <a href="#database">Database</a>
+        <a href="#endpoints">Endpoints</a>
+        <a href="#community-object">Community Object</a>
+        <a href="#admin">Admin Dashboard</a>
+        <a href="#captain">Road Captain</a>
+        <a href="#screens">UI Screens</a>
+        <a href="#exclude">Exclude</a>
+        <a href="#acceptance">Acceptance</a>
+        <a href="#sources-ref">Sources</a>
+      </nav>
+    </aside>
+
+    <main>
+      <header>
+        <div class="topbar">
+          <strong>Developer Build Spec</strong>
+          <span><span class="pill primary">Canonical</span> <span class="pill">May 17, 2026</span></span>
+        </div>
+        <div class="hero">
+          <p class="eyebrow">TruckLoop Developer Build Spec</p>
+          <h1>Waze feeling for truckers.</h1>
+          <p>The goal is not to copy Waze. The goal is to create the Waze emotional loop for truck drivers while respecting trucking reality: trucks cannot randomly reroute through side streets, cannot ignore height/weight/hazmat rules, and cannot interact with a phone like a commuter.</p>
+        </div>
+      </header>
+
+      <div class="content">
+        <section id="principle">
+          <h2>Product Principle</h2>
+          <div class="callout critical"><strong>TruckLoop should feel alive like Waze, but behave safely like a professional truck co-pilot.</strong></div>
+          <p>The product should alert only on events that are route-specific, time-critical, and actionable. The highest-value alerts are irreversible mistakes: low bridges, truck-restricted roads, stopped traffic, dangerous downgrades, high wind, chain controls, flooding, parking/HOS risk, and inspection readiness.</p>
+          <pre><code>Do not build more alerts.
+Build more trust.</code></pre>
+        </section>
+
+        <section id="loops">
+          <h2>1. Build Around 4 Core Loops</h2>
+          <div class="grid">
+            <article class="card mint"><h3>I am protected</h3><p>Warn before expensive or dangerous mistakes: low bridge, truck restriction, weight, hazmat, sharp curve, steep downgrade, stopped traffic, work-zone queue, weather closure, parking/HOS risk, inspection readiness.</p></article>
+            <article class="card sky"><h3>Other truckers are watching</h3><p>Live trucker reports, nearby trucker presence, confirmations, expirations, confidence, trusted contributors, corridor-specific activity.</p></article>
+            <article class="card lavender"><h3>My contributions matter</h3><p>Points, badges, streaks, impact, confirmations received, drivers helped, corridor reputation, Parking Hero, Scale Scout, Road Captain.</p></article>
+          </div>
+          <div class="card peach"><h3>TruckLoop knows trucking better</h3><p>Truck profile aware routing, load-aware alerts, HOS-aware parking, truck-safe rerouting only, no unsafe shortcuts, no police-evasion framing, and no route unless legal for the truck.</p></div>
+          <pre><code>Bad:  "Low bridge ahead."
+Good: "Low bridge ahead. Your truck is too tall. Take the next safe exit."</code></pre>
+        </section>
+
+        <section id="modules">
+          <h2>2. Required App Modules</h2>
+          <pre><code>1. Truck profile module
+2. Truck-safe routing module
+3. Active navigation session module
+4. Route corridor scanner
+5. Alert normalization engine
+6. Alert severity engine
+7. Voice-first alert delivery
+8. Community reporting engine
+9. Report verification engine
+10. Driver trust and reputation engine
+11. Gamification / rewards engine
+12. Parking + HOS engine
+13. Weigh station / inspection engine
+14. Offline safety mode
+15. Admin / moderation dashboard
+16. Analytics dashboard</code></pre>
+        </section>
+
+        <section id="profile">
+          <h2>3. Truck Profile Module</h2>
+          <p>This is mandatory. Do not let a driver use serious routing without it. The app should refuse to say “truck-safe route” unless this profile exists.</p>
+          <pre><code>{
+  "driver_id": "driver_123",
+  "vehicle_profile": {
+    "truck_name": "Mohamed's Freightliner",
+    "height_ft": 13.5,
+    "width_ft": 8.5,
+    "length_ft": 72,
+    "gross_weight_lbs": 80000,
+    "current_weight_lbs": 76000,
+    "axle_count": 5,
+    "trailer_type": "dry_van",
+    "load_status": "loaded",
+    "cargo_type": "general",
+    "hazmat": false,
+    "oversize_permit": false
+  },
+  "hos_profile": {
+    "drive_minutes_remaining": 210,
+    "duty_minutes_remaining": 480,
+    "parking_buffer_minutes": 60
+  },
+  "preferences": {
+    "avoid_tolls": false,
+    "prefer_major_highways": true,
+    "avoid_city_centers": true,
+    "voice_alerts": true,
+    "community_reports": true,
+    "parking_alerts": true,
+    "weigh_station_alerts": true
+  }
+}</code></pre>
+          <p><strong>Minimum fields:</strong> height, weight, length, width, axles, trailer type, load status, hazmat yes/no, HOS remaining.</p>
+        </section>
+
+        <section id="routing">
+          <h2>4. Truck-Safe Routing Module</h2>
+          <p>Use HERE as the base routing provider. Store route polyline, sections, restrictions, incidents, ETA, and alternative legal truck routes.</p>
+          <pre><code>async function calculateTruckRoute(origin, destination, vehicleProfile) {
+  const params = new URLSearchParams({
+    transportMode: "truck",
+    origin: `${origin.lat},${origin.lng}`,
+    destination: `${destination.lat},${destination.lng}`,
+    return: "polyline,summary,actions,instructions",
+    spans: "names,length,duration,stateCode,functionalClass,truckRoadTypes,incidents,routingZones,tollSystems",
+    "vehicle[height]": String(feetToMeters(vehicleProfile.height_ft)),
+    "vehicle[width]": String(feetToMeters(vehicleProfile.width_ft)),
+    "vehicle[length]": String(feetToMeters(vehicleProfile.length_ft)),
+    "vehicle[grossWeight]": String(lbsToKg(vehicleProfile.gross_weight_lbs)),
+    "vehicle[currentWeight]": String(lbsToKg(vehicleProfile.current_weight_lbs))
+  });
+
+  const url = `https://router.hereapi.com/v8/routes?${params.toString()}&apiKey=${HERE_API_KEY}`;
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Failed to calculate truck route");
+  return response.json();
+}</code></pre>
+          <div class="callout critical"><strong>Never suggest a reroute unless the reroute is valid for the driver’s truck profile.</strong> Waze can send cars through shortcuts. TruckLoop must keep trucks on verified freight-safe paths.</div>
+        </section>
+
+        <section id="session">
+          <h2>5. Active Navigation Session Module</h2>
+          <p>When the driver starts driving, create an active session and update it every few seconds.</p>
+          <pre><code>type ActiveNavigationSession = {
+  sessionId: string;
+  driverId: string;
+  routeId: string;
+  vehicleProfileId: string;
+  routePolyline: LatLng[];
+  currentLocation: LatLng;
+  speedMph: number;
+  heading: number;
+  startedAt: string;
+  lastUpdatedAt: string;
+  status: "active" | "paused" | "completed" | "cancelled";
+};</code></pre>
+          <p>If the driver leaves the route, check whether the new road is truck legal, whether low bridges or weight restrictions are ahead, whether this is a dead-end/tight-turn risk, and whether urgent reroute is required.</p>
+        </section>
+
+        <section id="corridor">
+          <h2>6. Route Corridor Scanner</h2>
+          <p>This is the brain. Do not scan the whole map. Scan ahead of the active route.</p>
+          <div class="table-wrap"><table><thead><tr><th>Lookahead</th><th>Use</th></tr></thead><tbody>
+            <tr><td>2 miles</td><td>Immediate safety restrictions</td></tr>
+            <tr><td>5 miles</td><td>Traffic, work zones, weight, hazmat</td></tr>
+            <tr><td>10-25 miles</td><td>Weather, closures, chain controls, parking, scales</td></tr>
+            <tr><td>50+ miles</td><td>Trip planning only, not active voice alerts</td></tr>
+          </tbody></table></div>
+          <pre><code>function buildRouteCorridor(routePolyline, currentLocation, lookaheadMiles) {
+  return {
+    driverLocation: currentLocation,
+    lookaheadMiles,
+    upcomingPolyline: slicePolylineAhead(routePolyline, currentLocation, lookaheadMiles),
+    bbox: createBoundingBoxAroundUpcomingRoute(routePolyline, currentLocation, lookaheadMiles),
+    routeSegments: getUpcomingSegments(routePolyline, currentLocation, lookaheadMiles)
+  };
+}</code></pre>
+          <pre><code>If event is not on or near the route, ignore it.
+If event is behind the driver, ignore it.
+If event does not apply to this truck profile, suppress it.
+If event is stale, suppress it.</code></pre>
+        </section>
+
+        <section id="sources">
+          <h2>7. Data Sources To Integrate</h2>
+          <div class="table-wrap"><table><thead><tr><th>Need</th><th>Source</th></tr></thead><tbody>
+            <tr><td>Truck routing</td><td>HERE Routing API v8</td></tr>
+            <tr><td>Traffic flow / incidents</td><td>HERE Traffic API v7</td></tr>
+            <tr><td>Work zones</td><td>WZDx feeds</td></tr>
+            <tr><td>Weather alerts</td><td>NWS API</td></tr>
+            <tr><td>State closures / chain controls</td><td>State DOT / 511 feeds</td></tr>
+            <tr><td>Parking</td><td>Static truck stops + TPIMS where available + community reports</td></tr>
+            <tr><td>Weigh stations</td><td>Static DB first; Drivewyze/PrePass later</td></tr>
+            <tr><td>Community reports</td><td>TruckLoop driver reports</td></tr>
+          </tbody></table></div>
+        </section>
+
+        <section id="alerts">
+          <h2>8. Normalize Everything Into One Alert Object</h2>
+          <p>Do not let each API control the UI.</p>
+          <pre><code>type AlertType =
+  | "LOW_BRIDGE" | "TRUCK_RESTRICTED_ROAD" | "WEIGHT_RESTRICTION"
+  | "HAZMAT_RESTRICTION" | "STOPPED_TRAFFIC" | "LANE_BLOCKAGE"
+  | "WORK_ZONE" | "WORK_ZONE_QUEUE" | "STEEP_DOWNGRADE"
+  | "SHARP_CURVE" | "HIGH_WIND" | "BLACK_ICE" | "CHAIN_CONTROL"
+  | "FLOODING" | "PARKING_LOW_CONFIDENCE" | "PARKING_FULL"
+  | "PARKING_AVAILABLE" | "HOS_PARKING_RISK" | "WEIGH_STATION_OPEN"
+  | "WEIGH_STATION_CLOSED" | "INSPECTION_SITE" | "DRIVER_REPORTED_HAZARD";
+
+type AlertSeverity = "P1_CRITICAL" | "P2_WARNING" | "P3_INFO";
+
+type AlertEvent = {
+  id: string;
+  type: AlertType;
+  severity: AlertSeverity;
+  source: "HERE" | "WZDX" | "NWS" | "STATE_DOT" | "DRIVER_REPORT" | "INTERNAL_DB" | "PARTNER_API";
+  sourceUpdatedAt: string;
+  confidence: number;
+  routeId: string;
+  sessionId: string;
+  segmentId?: string;
+  lat: number;
+  lng: number;
+  distanceMiles: number;
+  timeToEventSeconds: number;
+  appliesToVehicle: boolean;
+  appliesReason: string;
+  driverAction: "SLOW_DOWN" | "REROUTE" | "EXIT_NOW" | "PREPARE" | "STOP_SOON" | "INFO_ONLY";
+  spokenText: string;
+  visualText: string;
+  mapIcon: string;
+  expiresAt: string;
+  confirmedCount: number;
+  rejectedCount: number;
+  rawPayload?: unknown;
+};</code></pre>
+          <pre><code>{
+  "id": "alert_001",
+  "type": "LOW_BRIDGE",
+  "severity": "P1_CRITICAL",
+  "source": "INTERNAL_DB",
+  "confidence": 0.97,
+  "distanceMiles": 1.8,
+  "timeToEventSeconds": 118,
+  "appliesReason": "Truck height 13.6 ft exceeds bridge clearance 12.9 ft",
+  "driverAction": "EXIT_NOW",
+  "spokenText": "Low bridge ahead. Your truck is too tall. Take the next safe exit.",
+  "visualText": "LOW BRIDGE: EXIT NOW"
+}</code></pre>
+        </section>
+
+        <section id="severity">
+          <h2>9. Alert Severity Engine</h2>
+          <div class="grid">
+            <article class="card rose"><h3>P1 Critical</h3><p>Interrupt with voice. Use for low bridge, truck restricted road, hazmat restriction, stopped traffic, work-zone queue, flooding, high wind closure, chain control/pass closure, steep downgrade with speed risk, wrong turn toward route failure.</p></article>
+            <article class="card peach"><h3>P2 Warning</h3><p>Show banner, optional short voice. Use for weigh station open, inspection site, parking dropping, lane closure, moderate weather, sharp curve, truck stop full.</p></article>
+            <article class="card sky"><h3>P3 Info</h3><p>Map only. No voice. Use for normal congestion, fuel price, rest-area amenity, closed scale, low-confidence report, weather not affecting route.</p></article>
+          </div>
+          <pre><code>function scoreAlert(event, vehicle, route) {
+  if (!event.intersectsActiveRoute) return "P3_INFO";
+  if (!event.appliesToVehicle) return "P3_INFO";
+  if (["LOW_BRIDGE","TRUCK_RESTRICTED_ROAD","HAZMAT_RESTRICTION","STOPPED_TRAFFIC","WORK_ZONE_QUEUE","FLOODING","CHAIN_CONTROL"].includes(event.type)) return "P1_CRITICAL";
+  if (["WEIGHT_RESTRICTION","HIGH_WIND","PARKING_FULL","HOS_PARKING_RISK","WEIGH_STATION_OPEN","INSPECTION_SITE","SHARP_CURVE","STEEP_DOWNGRADE"].includes(event.type)) return "P2_WARNING";
+  return "P3_INFO";
+}</code></pre>
+        </section>
+
+        <section id="voice-mode">
+          <h2>10. Voice-First Driving Mode</h2>
+          <p>This is non-negotiable. TruckLoop must be safe while driving.</p>
+          <div class="grid two">
+            <article class="card mint"><h3>Pre-trip mode</h3><p>Driver can enter destination, edit truck profile, review route risks, pick route, review parking, scales, weather, and restrictions.</p></article>
+            <article class="card rose"><h3>Driving mode</h3><p>Driver cannot type, scroll complex menus, change profile, browse cameras, browse long lists, or use multi-tap reporting.</p></article>
+          </div>
+          <div class="callout"><strong>Driving mode allowed actions:</strong> hear voice alerts, see one big banner, use voice report, tap one large Confirm button, tap one large Not There button, tap one large Find Parking button.</div>
+          <pre><code>One glance. One decision. No reading paragraphs while moving.</code></pre>
+        </section>
+
+        <section id="reports">
+          <h2>11. Waze-Style Community Reporting Engine</h2>
+          <pre><code>type DriverReportType =
+  | "PARKING_AVAILABLE" | "PARKING_FULL"
+  | "SCALE_OPEN" | "SCALE_CLOSED" | "INSPECTION_QUEUE"
+  | "STOPPED_TRAFFIC" | "ACCIDENT" | "LANE_BLOCKED" | "ROAD_CLOSED"
+  | "LOW_BRIDGE_WARNING" | "BAD_TRUCK_ROUTE"
+  | "HIGH_WIND" | "CHAIN_CONTROL" | "FLOODING"
+  | "CONSTRUCTION" | "SHARP_CURVE" | "STEEP_GRADE";</code></pre>
+          <div class="callout critical"><strong>Do not build:</strong> police spotted, avoid cops, inspection camera ahead, dodge scale, speed trap for truckers. Enforcement information must be compliance support, not evasion.</div>
+        </section>
+
+        <section id="voice-reporting">
+          <h2>12. Voice Reporting</h2>
+          <p>Drivers should be able to say: “Parking is full at this Pilot,” “Scale is open,” “Truck stuck under bridge,” “Stopped traffic ahead,” “High winds past the pass,” or “Construction left lane closed.”</p>
+          <pre><code>async function parseVoiceReport(transcript, location) {
+  const category = classifyTruckReport(transcript);
+  return {
+    type: category.type,
+    location,
+    confidence: category.confidence,
+    summary: category.summary,
+    createdAt: new Date().toISOString(),
+    expiresAt: calculateExpiry(category.type)
+  };
+}</code></pre>
+          <p>If confidence is low, ask one follow-up: “Is this about parking, traffic, weather, or a scale?” One follow-up max while driving.</p>
+        </section>
+
+        <section id="verification">
+          <h2>13. Report Verification Engine</h2>
+          <p>Lifecycle: created, visible as low confidence, confirmed by nearby drivers, promoted to trusted alert, expires if stale, removed if rejected.</p>
+          <pre><code>type DriverReport = {
+  id: string;
+  reporterDriverId: string;
+  type: DriverReportType;
+  lat: number;
+  lng: number;
+  routeSegmentId?: string;
+  confidence: number;
+  confirmations: number;
+  rejections: number;
+  status: "pending" | "active" | "verified" | "expired" | "rejected";
+  createdAt: string;
+  expiresAt: string;
+};</code></pre>
+          <pre><code>function updateReportConfidence(report, vote, voterTrust) {
+  const weight = Math.max(0.25, voterTrust);
+  if (vote === "confirm") {
+    report.confirmations += 1;
+    report.confidence = Math.min(report.confidence + 0.12 * weight, 1);
+  }
+  if (vote === "reject") {
+    report.rejections += 1;
+    report.confidence = Math.max(report.confidence - 0.18 * weight, 0);
+  }
+  if (report.confidence >= 0.82 && report.confirmations >= 2) report.status = "verified";
+  if (report.confidence <= 0.25 || report.rejections >= 3) report.status = "rejected";
+  return report;
+}</code></pre>
+          <div class="table-wrap"><table><thead><tr><th>Report type</th><th>Expiration</th></tr></thead><tbody>
+            <tr><td>Stopped traffic</td><td>15-30 minutes</td></tr>
+            <tr><td>Accident</td><td>30-90 minutes</td></tr>
+            <tr><td>Scale open/closed</td><td>30-60 minutes</td></tr>
+            <tr><td>Parking available/full</td><td>15-45 minutes</td></tr>
+            <tr><td>Weather</td><td>Official feed expiration</td></tr>
+            <tr><td>Low bridge / restriction</td><td>Does not expire unless admin corrected</td></tr>
+          </tbody></table></div>
+        </section>
+
+        <section id="trust">
+          <h2>14. Driver Trust Score</h2>
+          <pre><code>type DriverTrustProfile = {
+  driverId: string;
+  trustScore: number;
+  totalReports: number;
+  confirmedReports: number;
+  rejectedReports: number;
+  helpfulVotes: number;
+  falseReports: number;
+  corridorReputation: Record&lt;string, number&gt;;
+  badges: string[];
+  level: number;
+};</code></pre>
+          <pre><code>Rules:
+New driver report = low confidence
+Trusted driver report = faster visibility
+Multiple trusted confirmations = verified alert
+Repeated false reports = shadow limit
+Dangerous false reports = moderation review</code></pre>
+        </section>
+
+        <section id="gamification">
+          <h2>15. Gamification Truckers Will Respect</h2>
+          <p>Do not make it childish. Truckers want status, usefulness, money saved, time saved, and respect.</p>
+          <div class="grid two">
+            <article class="card"><h3>Levels</h3><p>Rookie Hauler, Verified Trucker, Parking Scout, Scale Scout, Road Watcher, Freight Guardian, Route Captain, Corridor Legend.</p></article>
+            <article class="card"><h3>Badges</h3><p>Parking Hero, Scale Scout, Road Captain, I-80 Guardian, Night Watch, Storm Rider, Safe Hauler.</p></article>
+          </div>
+          <pre><code>You helped 37 drivers today.
+Estimated time saved: 9 hours 42 minutes.
+Your I-80 rank: #14 this week.</code></pre>
+        </section>
+
+        <section id="presence">
+          <h2>16. Live Road Presence Layer</h2>
+          <p>This is the Waze magic. Show privacy-preserving clusters, not exact truck locations.</p>
+          <pre><code>{
+  "corridor": "I-80 East",
+  "active_truckers_ahead": 38,
+  "verified_reports_last_hour": 12,
+  "parking_updates_last_hour": 6,
+  "scale_updates_last_hour": 3,
+  "confidence": "high"
+}</code></pre>
+          <pre><code>38 truckers active ahead on I-80
+12 verified updates in the last hour
+Parking intelligence is fresh</code></pre>
+          <div class="callout safe"><strong>Feeling:</strong> I am not driving alone.</div>
+        </section>
+
+        <section id="parking">
+          <h2>17. Parking Intelligence Engine</h2>
+          <pre><code>type ParkingLocation = {
+  id: string;
+  name: string;
+  lat: number;
+  lng: number;
+  truckSpacesTotal?: number;
+  lastKnownStatus: "available" | "limited" | "full" | "unknown";
+  confidence: number;
+  source: "TPIMS" | "DRIVER_REPORT" | "STATIC_DB" | "PARTNER";
+  updatedAt: string;
+  amenities: string[];
+};</code></pre>
+          <pre><code>function calculateParkingRisk(hosMinutesRemaining, parkingOptions, route) {
+  const reachable = parkingOptions.filter(p => p.minutesAway <= hosMinutesRemaining);
+  const highConfidence = reachable.filter(p => p.lastKnownStatus !== "full" && p.confidence >= 0.7);
+  if (highConfidence.length === 0) {
+    return { severity: "P1_CRITICAL", message: "No high-confidence legal parking before your HOS limit. Stop at the next available location." };
+  }
+  if (highConfidence[0].minutesAway > hosMinutesRemaining - 45) {
+    return { severity: "P2_WARNING", message: `Best legal parking is ${highConfidence[0].minutesAway} minutes away. Do not wait too long.` };
+  }
+  return { severity: "P3_INFO", message: "Parking options available ahead." };
+}</code></pre>
+        </section>
+
+        <section id="weigh">
+          <h2>18. Weigh Station / Inspection Engine</h2>
+          <p>Build static scale data first. Do not fake bypass decisions.</p>
+          <pre><code>type WeighStation = {
+  id: string;
+  name: string;
+  lat: number;
+  lng: number;
+  direction: "EB" | "WB" | "NB" | "SB" | "BOTH";
+  status: "open" | "closed" | "unknown";
+  confidence: number;
+  source: "DRIVER_REPORT" | "STATE_FEED" | "PARTNER";
+  updatedAt: string;
+};</code></pre>
+          <pre><code>Weigh station ahead in 2 miles.
+Status: Open.
+3 truckers confirmed in the last 18 minutes.
+Prepare documents.</code></pre>
+          <p>For partner bypass only: bypass pending, bypass approved, pull in required.</p>
+        </section>
+
+        <section id="guardrails">
+          <h2>19. Restriction / Route Failure Guardrail</h2>
+          <p>Build a wrong-way-to-failure detector for low bridges, no-truck roads, weight-restricted bridges, hazmat-restricted tunnels, tight residential traps, and no legal turnaround zones.</p>
+          <pre><code>function detectRouteFailureRisk(driverLocation, activeRoute, vehicleProfile) {
+  const upcomingRestrictions = scanRestrictionsAhead(driverLocation, vehicleProfile);
+  for (const restriction of upcomingRestrictions) {
+    if (restriction.appliesToVehicle && restriction.beforeNextSafeExit) {
+      return {
+        severity: "P1_CRITICAL",
+        spokenText: "Truck restriction ahead. Take the next safe exit.",
+        visualText: "TRUCK ROUTE FAILURE: EXIT NOW"
+      };
+    }
+  }
+  return null;
+}</code></pre>
+        </section>
+
+        <section id="mountain">
+          <h2>20. Downgrade / Mountain Safety Engine</h2>
+          <pre><code>type GradeAlert = {
+  gradePercent: number;
+  downgradeLengthMiles: number;
+  advisorySpeedMph: number;
+  runawayRampAhead?: {
+    distanceMiles: number;
+    side: "left" | "right";
+  };
+};</code></pre>
+          <pre><code>Steep downgrade ahead.
+6% grade for 4 miles.
+Select low gear now.
+Runaway ramp right in 2.3 miles.</code></pre>
+        </section>
+
+        <section id="weather">
+          <h2>21. Weather Intelligence Engine</h2>
+          <p>Do not build generic weather alerts. Alert only for high wind affecting truck profile, black ice, chain control, flooding, pass closure, snow closure, and severe storm directly intersecting route.</p>
+          <pre><code>function calculateWindRisk(windMph, vehicleProfile) {
+  const isHighProfile = ["dry_van", "reefer", "box_truck"].includes(vehicleProfile.trailer_type);
+  const isLight = vehicleProfile.load_status === "empty" || vehicleProfile.load_status === "light";
+  if (windMph >= 60 && isHighProfile) return "P1_CRITICAL";
+  if (windMph >= 40 && isHighProfile && isLight) return "P1_CRITICAL";
+  if (windMph >= 40 && isHighProfile) return "P2_WARNING";
+  if (windMph >= 30 && isHighProfile && isLight) return "P2_WARNING";
+  return "P3_INFO";
+}</code></pre>
+        </section>
+
+        <section id="delivery">
+          <h2>22. Alert Delivery Rules</h2>
+          <pre><code>function chooseDelivery(alert, speedMph) {
+  if (alert.severity === "P1_CRITICAL") {
+    return { voice: true, banner: "red", mapIcon: true, haptic: true, repeat: "only_if_threat_increases" };
+  }
+  if (alert.severity === "P2_WARNING") {
+    return { voice: speedMph < 15, banner: "yellow", mapIcon: true, haptic: false, repeat: "no_repeat" };
+  }
+  return { voice: false, banner: null, mapIcon: true, haptic: false, repeat: "never" };
+}</code></pre>
+          <pre><code>P1 = spoken
+P2 = visual unless parked or slow
+P3 = silent
+No repeated nagging
+Escalate only if risk increases
+Do not speak fuel prices, amenities, or generic info while moving</code></pre>
+        </section>
+
+        <section id="dedupe">
+          <h2>23. Duplicate Suppression</h2>
+          <pre><code>function shouldSuppress(alert, recentAlerts) {
+  const duplicate = recentAlerts.find(existing =>
+    existing.type === alert.type &&
+    distanceMiles(existing, alert) < 0.25 &&
+    minutesBetween(existing.sourceUpdatedAt, alert.sourceUpdatedAt) < 10
+  );
+  if (duplicate && alert.severity !== "P1_CRITICAL") return true;
+  if (duplicate && alert.severity === "P1_CRITICAL") return alert.distanceMiles > duplicate.distanceMiles;
+  if (alert.confidence < 0.55 && alert.severity !== "P1_CRITICAL") return true;
+  return false;
+}</code></pre>
+        </section>
+
+        <section id="backend">
+          <h2>24. Backend Architecture</h2>
+          <pre><code>Mobile app
+  ↓
+API Gateway
+  ↓
+Navigation Session Service
+  ↓
+Route Service
+  ↓
+Alert Engine
+  ↓
+Community Report Service
+  ↓
+Trust / Reputation Service
+  ↓
+Parking Service
+  ↓
+External Feed Workers
+  ↓
+PostgreSQL + PostGIS
+  ↓
+Redis
+  ↓
+WebSocket / Push Notification Service</code></pre>
+          <pre><code>Recommended stack:
+Node.js / TypeScript backend
+PostgreSQL + PostGIS for geospatial storage
+Redis for active sessions, live alerts, and report counters
+WebSocket for active navigation alerts
+Background workers for HERE, WZDx, NWS, state DOT, parking feeds
+Mobile app in Flutter</code></pre>
+          <div class="callout"><strong>Design principle:</strong> active driving sessions must be fast, cached, and separate from slow database reads.</div>
+        </section>
+
+        <section id="database">
+          <h2>25. Database Tables</h2>
+          <pre><code>CREATE TABLE driver_profiles (
+  id UUID PRIMARY KEY,
+  user_id UUID NOT NULL,
+  truck_name TEXT,
+  height_ft NUMERIC NOT NULL,
+  width_ft NUMERIC NOT NULL,
+  length_ft NUMERIC NOT NULL,
+  gross_weight_lbs INTEGER NOT NULL,
+  current_weight_lbs INTEGER,
+  axle_count INTEGER,
+  trailer_type TEXT,
+  load_status TEXT,
+  cargo_type TEXT,
+  hazmat BOOLEAN DEFAULT FALSE,
+  oversize_permit BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE route_sessions (
+  id UUID PRIMARY KEY,
+  driver_id UUID NOT NULL,
+  vehicle_profile_id UUID NOT NULL,
+  here_route_id TEXT,
+  origin GEOGRAPHY(POINT, 4326),
+  destination GEOGRAPHY(POINT, 4326),
+  route_polyline GEOGRAPHY(LINESTRING, 4326),
+  status TEXT DEFAULT 'active',
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE alert_events (
+  id UUID PRIMARY KEY,
+  route_session_id UUID,
+  type TEXT NOT NULL,
+  severity TEXT NOT NULL,
+  source TEXT NOT NULL,
+  confidence NUMERIC NOT NULL,
+  location GEOGRAPHY(POINT, 4326),
+  distance_miles NUMERIC,
+  time_to_event_seconds INTEGER,
+  applies_to_vehicle BOOLEAN DEFAULT TRUE,
+  applies_reason TEXT,
+  spoken_text TEXT,
+  visual_text TEXT,
+  driver_action TEXT,
+  confirmed_count INTEGER DEFAULT 0,
+  rejected_count INTEGER DEFAULT 0,
+  source_updated_at TIMESTAMP,
+  expires_at TIMESTAMP,
+  raw_payload JSONB,
+  created_at TIMESTAMP DEFAULT NOW()
+);</code></pre>
+          <pre><code>CREATE TABLE driver_reports (...);
+CREATE TABLE driver_trust_profiles (...);
+CREATE TABLE parking_locations (...);
+CREATE TABLE weigh_stations (...);
+
+CREATE INDEX route_sessions_polyline_idx ON route_sessions USING GIST (route_polyline);
+CREATE INDEX alert_events_location_idx ON alert_events USING GIST (location);
+CREATE INDEX driver_reports_location_idx ON driver_reports USING GIST (location);
+CREATE INDEX parking_locations_location_idx ON parking_locations USING GIST (location);
+CREATE INDEX weigh_stations_location_idx ON weigh_stations USING GIST (location);</code></pre>
+        </section>
+
+        <section id="endpoints">
+          <h2>26. API Endpoints</h2>
+          <pre><code>POST /api/profile/truck
+POST /api/route/calculate
+POST /api/navigation/start
+POST /api/navigation/location
+GET  /api/navigation/:sessionId/alerts
+POST /api/report/voice
+POST /api/report/manual
+POST /api/report/:reportId/confirm
+POST /api/report/:reportId/reject
+GET  /api/community/corridor
+GET  /api/parking/ahead
+GET  /api/weigh-stations/ahead
+GET  /api/driver/reputation
+GET  /api/admin/reports
+POST /api/admin/restriction</code></pre>
+        </section>
+
+        <section id="community-object">
+          <h2>27. Community Feed Object</h2>
+          <pre><code>type CorridorCommunitySnapshot = {
+  routeId: string;
+  corridorName: string;
+  activeTruckersAhead: number;
+  verifiedReportsLastHour: number;
+  parkingUpdatesLastHour: number;
+  scaleUpdatesLastHour: number;
+  topContributors: {
+    displayName: string;
+    badge: string;
+    helpedCount: number;
+  }[];
+  confidence: "low" | "medium" | "high";
+};</code></pre>
+          <pre><code>I-80 East is active
+42 truckers ahead
+18 verified updates in the last hour
+Parking reports are fresh
+Top helper: Route Captain Sam</code></pre>
+        </section>
+
+        <section id="admin">
+          <h2>28. Admin / Moderator Dashboard</h2>
+          <div class="grid two">
+            <article class="card"><h3>Dashboard sections</h3><p>New reports, high-impact reports, disputed reports, low-bridge reports, bad route reports, parking disputes, scale disputes, trusted drivers, flagged drivers, restriction edits, feed health.</p></article>
+            <article class="card"><h3>Admin actions</h3><p>Approve, reject, mark verified, convert to permanent restriction, ban/limit reporter, promote trusted contributor, edit parking location, edit weigh station, add official source.</p></article>
+          </div>
+        </section>
+
+        <section id="captain">
+          <h2>29. TruckLoop Road Captain Program</h2>
+          <p>A Road Captain is a trusted user for a corridor, state, or route. They can verify parking reports faster, flag bad truck routes, submit low-bridge corrections, suggest truck stop edits, validate scale status, submit construction notes, and escalate dangerous route failures.</p>
+          <div class="callout critical"><strong>Do not let Road Captains directly change routing for everyone.</strong> Let them submit edits for review.</div>
+          <pre><code>Level 1: Verified Driver
+Level 2: Parking Scout
+Level 3: Scale Scout
+Level 4: Road Watcher
+Level 5: Road Captain
+Level 6: State Captain
+Level 7: Corridor Legend</code></pre>
+        </section>
+
+        <section id="screens">
+          <h2>30. UI Screens To Build</h2>
+          <div class="table-wrap"><table><thead><tr><th>Screen</th><th>Must show</th></tr></thead><tbody>
+            <tr><td>Onboarding</td><td>Truck height, weight, length, trailer type, load status, hazmat, preferred fuel, parking preference, voice preference, home state/usual corridors. Copy: “Build your truck profile so we never route you like a car.”</td></tr>
+            <tr><td>Main Navigation</td><td>Map, route line, next turn, speed, ETA, truck-safe badge, community activity, upcoming risk card.</td></tr>
+            <tr><td>Alert Banner</td><td>P1: LOW BRIDGE / EXIT NOW / truck height / clearance. P2: PARKING RISK / best stop / next option. P3: Scale closed / last confirmed.</td></tr>
+            <tr><td>Voice Report</td><td>One button: “Hold or tap: Report.” Then: “Tell TruckLoop what you see.”</td></tr>
+            <tr><td>Community Impact</td><td>Drivers helped today, reports confirmed, minutes saved, parking saves, current badge, corridor rank.</td></tr>
+            <tr><td>Parking</td><td>Parking ahead, availability confidence, last confirmed, truckers who confirmed, HOS-safe options.</td></tr>
+            <tr><td>Weigh Station</td><td>Scale ahead, open/closed/unknown, last confirmed, queue estimate, inspection checklist, partner bypass status if available.</td></tr>
+          </tbody></table></div>
+        </section>
+
+        <section id="exclude">
+          <h2>31. What To Exclude</h2>
+          <pre><code>Police spotted
+Avoid enforcement
+Live inspection camera while driving
+Generic rain alerts
+Generic traffic alerts
+Low-confidence report voice alerts
+Unsafe shortcuts
+Residential reroutes unless truck-legal and verified
+Complex manual reporting while moving</code></pre>
+          <p>The app should feel useful, not reckless.</p>
+        </section>
+
+        <section id="acceptance">
+          <h2>32. Acceptance Criteria</h2>
+          <pre><code>A driver can create a detailed truck profile.
+The app generates a truck-safe route.
+The app scans ahead of the active route.
+The app ingests HERE traffic, WZDx work zones, weather, parking, weigh station, and driver reports.
+Every external event becomes a normalized AlertEvent.
+P1 alerts speak.
+P2 alerts show as banners.
+P3 alerts stay silent on the map.
+Duplicate alerts are suppressed.
+Reports have confidence scores.
+Reports expire.
+Reports can be confirmed or rejected.
+Drivers earn points and badges.
+Drivers can see how many people they helped.
+Drivers can see live trucker activity ahead.
+Parking alerts consider HOS remaining.
+Scale alerts are framed as compliance, not evasion.
+Manual input is locked while moving.
+Voice reporting works.
+Offline mode preserves known truck restrictions.
+Admin can moderate reports and promote trusted drivers.</code></pre>
+          <div class="callout safe"><strong>Final product feeling:</strong> I am protected. Other truckers have my back. My reports help the whole road.</div>
+        </section>
+
+        <section id="sources-ref">
+          <h2>Sources</h2>
+          <ol class="source-list">
+            <li><a href="https://support.google.com/waze/answer/12237550?hl=en" target="_blank" rel="noreferrer">Waze Help: badges, reports, confirmations, history</a>.</li>
+            <li><a href="https://support.google.com/waze/answer/13740207?hl=en-AU" target="_blank" rel="noreferrer">Waze Help: report traffic, heavy traffic, and standstill</a>.</li>
+            <li><a href="https://docs.here.com/routing/docs/routing-intro" target="_blank" rel="noreferrer">HERE Routing API v8 introduction</a> and <a href="https://docs.here.com/routing/reference/calculateroutes" target="_blank" rel="noreferrer">calculate routes reference</a>.</li>
+            <li><a href="https://docs.here.com/here-traffic-api" target="_blank" rel="noreferrer">HERE Traffic API v7 introduction</a> and <a href="https://docs.here.com/traffic-api/docs/flow" target="_blank" rel="noreferrer">flow docs</a>.</li>
+            <li><a href="https://ops.fhwa.dot.gov/wz/wzdx/index.htm" target="_blank" rel="noreferrer">FHWA WZDx</a> and <a href="https://ops.fhwa.dot.gov/freight/infrastructure/truck_parking/index.htm" target="_blank" rel="noreferrer">FHWA truck parking</a>.</li>
+            <li><a href="https://support.google.com/waze/partners/answer/10618035?hl=en" target="_blank" rel="noreferrer">Waze Partners: Waze Data Feed</a> and <a href="https://developers.google.com/waze/data-feed/overview" target="_blank" rel="noreferrer">Waze partner data feed overview</a>.</li>
+            <li><a href="https://www.fmcsa.dot.gov/driver-safety/distracted-driving/mobile-phone-restrictions-fact-sheet" target="_blank" rel="noreferrer">FMCSA Mobile Phone Restrictions Fact Sheet</a>.</li>
+            <li><a href="https://blog.google/waze/conversational-reporting-waze/" target="_blank" rel="noreferrer">Google/Waze: Conversational Reporting</a>.</li>
+            <li><a href="https://support.google.com/waze/answer/12237550?hl=en" target="_blank" rel="noreferrer">Waze Help: badges and report achievement history</a>.</li>
+            <li><a href="https://www.fmcsa.dot.gov/mission/field-offices/drivewyze-fmcsa-wireless-roadside-inspection-proof-concept" target="_blank" rel="noreferrer">FMCSA / Drivewyze proof-of-concept context</a>.</li>
+            <li><a href="https://cloud.google.com/blog/products/databases/how-waze-keeps-traffic-flowing-with-memorystore/" target="_blank" rel="noreferrer">Google Cloud: how Waze keeps traffic flowing with Memorystore</a>.</li>
+          </ol>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const search = document.getElementById("search");
+    const sections = [...document.querySelectorAll("main section")];
+    const links = [...document.querySelectorAll("nav a")];
+
+    function applySearch() {
+      const q = search.value.toLowerCase().trim();
+      sections.forEach(section => {
+        const match = !q || section.textContent.toLowerCase().includes(q);
+        section.classList.toggle("muted", !match);
+      });
+      links.forEach(link => {
+        const section = document.querySelector(link.getAttribute("href"));
+        link.classList.toggle("dimmed", section && section.classList.contains("muted"));
+      });
+    }
+
+    let timer;
+    search.addEventListener("input", () => {
+      clearTimeout(timer);
+      timer = setTimeout(applySearch, 120);
+    });
+
+    links.forEach(link => link.addEventListener("click", () => {
+      search.value = "";
+      applySearch();
+    }));
+
+    const observer = new IntersectionObserver(entries => {
+      const visible = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!visible) return;
+      links.forEach(link => link.classList.toggle("active", link.getAttribute("href") === "#" + visible.target.id));
+    }, { rootMargin: "-20% 0px -60% 0px", threshold: [0.1, 0.4, 0.8] });
+
+    sections.forEach(section => observer.observe(section));
+  </script>
+</body>
+</html>

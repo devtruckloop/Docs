@@ -1,0 +1,1079 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TruckLoop Road Intel V1.0 Implementation Guide</title>
+  <style>
+    :root {
+      --primary: #5645d4;
+      --primary-pressed: #4534b3;
+      --primary-deep: #3a2a99;
+      --brand-navy: #0a1530;
+      --brand-navy-mid: #1a2a52;
+      --link-blue: #0075de;
+      --brand-orange: #dd5b00;
+      --brand-teal: #2a9d99;
+      --brand-green: #1aae39;
+      --card-peach: #ffe8d4;
+      --card-rose: #fde0ec;
+      --card-mint: #d9f3e1;
+      --card-lavender: #e6e0f5;
+      --card-sky: #dcecfa;
+      --card-yellow: #fef7d6;
+      --canvas: #ffffff;
+      --surface: #f6f5f4;
+      --surface-soft: #fafaf9;
+      --hairline: #e5e3df;
+      --hairline-strong: #c8c4be;
+      --ink: #1a1a1a;
+      --charcoal: #37352f;
+      --slate: #5d5b54;
+      --steel: #787671;
+      --on-dark: #ffffff;
+      --on-dark-muted: #a4a097;
+      --success: #1aae39;
+      --warning: #dd5b00;
+      --error: #e03131;
+      --radius: 8px;
+      --sidebar: 292px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--canvas);
+      line-height: 1.55;
+    }
+
+    a { color: var(--link-blue); }
+    code, pre { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
+    code { font-size: .92em; }
+
+    .shell {
+      display: grid;
+      grid-template-columns: var(--sidebar) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      background: var(--brand-navy);
+      color: var(--on-dark);
+      padding: 20px;
+    }
+
+    .brand {
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255,255,255,.16);
+    }
+
+    .brand-title {
+      display: block;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      display: block;
+      margin-top: 8px;
+      color: var(--on-dark-muted);
+      font-size: 13px;
+    }
+
+    .search-wrap {
+      margin: 18px 0;
+    }
+
+    #docSearch {
+      width: 100%;
+      height: 44px;
+      border: 1px solid rgba(255,255,255,.24);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.08);
+      color: var(--on-dark);
+      padding: 0 12px;
+      font: inherit;
+    }
+
+    #docSearch::placeholder { color: #c6c1d7; }
+    #docSearch:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    nav {
+      display: grid;
+      gap: 4px;
+    }
+
+    nav a {
+      color: #edeafc;
+      text-decoration: none;
+      font-size: 14px;
+      border-radius: var(--radius);
+      padding: 8px 10px;
+    }
+
+    nav a:hover,
+    nav a.active {
+      background: rgba(255,255,255,.12);
+    }
+
+    nav a.dimmed {
+      opacity: .42;
+    }
+
+    main { min-width: 0; }
+
+    header {
+      background: var(--brand-navy);
+      color: var(--on-dark);
+      border-bottom: 1px solid var(--brand-navy-mid);
+    }
+
+    .header-bar {
+      width: min(1160px, calc(100% - 56px));
+      margin: 0 auto;
+      padding: 18px 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+    }
+
+    .version-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.22);
+      color: var(--on-dark);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .pill.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .hero {
+      width: min(1160px, calc(100% - 56px));
+      margin: 0 auto;
+      padding: 48px 0 56px;
+    }
+
+    .eyebrow {
+      color: #d6b6f6;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin: 0 0 12px;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 920px;
+      font-size: clamp(38px, 6vw, 72px);
+      line-height: 1.05;
+      letter-spacing: 0;
+      font-weight: 700;
+    }
+
+    .hero-copy {
+      max-width: 850px;
+      margin: 18px 0 0;
+      color: #d7d3e7;
+      font-size: 18px;
+    }
+
+    .content {
+      width: min(1160px, calc(100% - 56px));
+      margin: 0 auto;
+      padding: 44px 0 96px;
+    }
+
+    section {
+      scroll-margin-top: 24px;
+      padding: 34px 0;
+      border-bottom: 1px solid var(--hairline);
+      transition: opacity .15s ease, filter .15s ease;
+    }
+
+    section.search-muted {
+      opacity: .2;
+      filter: grayscale(.15);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      color: var(--charcoal);
+      font-size: clamp(28px, 3vw, 42px);
+      line-height: 1.18;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 24px 0 10px;
+      color: var(--charcoal);
+      font-size: 22px;
+      line-height: 1.3;
+      letter-spacing: 0;
+    }
+
+    h4 {
+      margin: 18px 0 8px;
+      color: var(--charcoal);
+      font-size: 17px;
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+
+    p { margin: 0 0 14px; }
+    ul, ol { margin: 0 0 16px; padding-left: 22px; }
+    li { margin: 6px 0; }
+
+    .lead {
+      max-width: 880px;
+      color: var(--slate);
+      font-size: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .card {
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      background: var(--canvas);
+      padding: 18px;
+    }
+
+    .card h3, .card h4 { margin-top: 0; }
+    .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+    .mint { background: var(--card-mint); }
+    .peach { background: var(--card-peach); }
+    .rose { background: var(--card-rose); }
+    .lavender { background: var(--card-lavender); }
+    .sky { background: var(--card-sky); }
+    .yellow { background: var(--card-yellow); }
+
+    .callout {
+      margin: 18px 0;
+      padding: 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--hairline);
+      background: var(--surface-soft);
+    }
+
+    .callout strong { color: var(--charcoal); }
+    .callout.must { border-left: 5px solid var(--success); background: var(--card-mint); }
+    .callout.warn { border-left: 5px solid var(--warning); background: var(--card-peach); }
+    .callout.risk { border-left: 5px solid var(--error); background: var(--card-rose); }
+
+    .table-wrap {
+      margin: 16px 0;
+      overflow-x: auto;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      background: var(--canvas);
+    }
+
+    table {
+      width: 100%;
+      min-width: 720px;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 12px 13px;
+      border-bottom: 1px solid var(--hairline);
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      color: var(--steel);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    pre {
+      overflow: auto;
+      margin: 16px 0;
+      padding: 16px;
+      border-radius: 6px;
+      border: 1px solid #d6b6f6;
+      background: var(--card-lavender);
+      color: var(--charcoal);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    p code, li code, td code {
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--primary-deep, #3a2a99);
+      border: 1px solid var(--hairline);
+    }
+
+    .flow {
+      display: grid;
+      gap: 8px;
+      margin: 18px 0;
+    }
+
+    .flow div {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 12px;
+      align-items: center;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: var(--canvas);
+    }
+
+    .flow span {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: var(--on-dark);
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .checklist-group {
+      margin: 18px 0;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      background: var(--canvas);
+      overflow: hidden;
+    }
+
+    .checklist-group h3 {
+      margin: 0;
+      padding: 14px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--hairline);
+      font-size: 18px;
+    }
+
+    .check-item {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .check-item:last-child { border-bottom: 0; }
+    .check-item input { margin-top: 4px; width: 18px; height: 18px; }
+    .check-item strong { display: block; color: var(--charcoal); }
+    .check-item span { display: block; color: var(--slate); font-size: 14px; margin-top: 4px; }
+
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 16px;
+    }
+
+    button {
+      min-height: 42px;
+      border-radius: var(--radius);
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: var(--on-dark);
+      padding: 10px 14px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      color: var(--charcoal);
+      background: transparent;
+      border-color: var(--hairline-strong);
+    }
+
+    .small { color: var(--steel); font-size: 13px; }
+
+    @media (max-width: 1040px) {
+      .shell { grid-template-columns: 1fr; }
+      aside { position: static; height: auto; }
+      nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid, .grid.two, .grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 680px) {
+      .header-bar, .hero, .content { width: min(100% - 32px, 1160px); }
+      .header-bar { align-items: flex-start; flex-direction: column; }
+      nav, .grid, .grid.two, .grid.four { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand">
+        <span class="brand-title">TruckLoop Road Intel</span>
+        <span class="brand-subtitle">V1.0 implementation guide for developers new to trucking.</span>
+      </div>
+      <div class="search-wrap">
+        <input id="docSearch" type="search" placeholder="Search docs, APIs, files">
+      </div>
+      <nav id="sidebarNav" aria-label="Documentation sections">
+        <a href="#v1-summary">V1.0 Summary</a>
+        <a href="#current-codebase">Current Codebase</a>
+        <a href="#fit">Natural Fit</a>
+        <a href="#scope">Required vs Later</a>
+        <a href="#analysis-plan">Analysis Plan</a>
+        <a href="#ux">Driver Experience</a>
+        <a href="#api-sources">APIs and Access</a>
+        <a href="#data-contract">Data Contract</a>
+        <a href="#technical-structure">Technical Structure</a>
+        <a href="#state-flow">State and Flow</a>
+        <a href="#testing">Testing</a>
+        <a href="#trucking-background">Trucking Background</a>
+        <a href="#doc-design">Document Design</a>
+        <a href="#final-checklist">Final Checklist</a>
+      </nav>
+    </aside>
+
+    <main>
+      <header>
+        <div class="header-bar">
+          <strong>Developer handoff</strong>
+          <div class="version-row">
+            <span class="pill primary">Version 1.0</span>
+            <span class="pill">May 17, 2026</span>
+          </div>
+        </div>
+        <div class="hero">
+          <p class="eyebrow">Implementation-ready single-page guide</p>
+          <h1>Build Road Intel as a route-based decision layer, not a separate map feature.</h1>
+          <p class="hero-copy">The driver creates a HERE truck route. TruckLoop checks parking availability, stop safety signals, and weigh station reports near that route, then displays a small set of clear alerts with source, freshness, confidence, and driver actions.</p>
+        </div>
+      </header>
+
+      <div class="content">
+        <section id="v1-summary" data-search="version 1 summary user problem simplest flow automatic manual safety visible hidden">
+          <h2>V1.0 Summary</h2>
+          <p class="lead">Road Intel V1.0 solves one exact problem: before a truck driver reaches a stop or inspection point, tell them whether parking may be full, the stop may need safety caution, or a weigh station ahead has recent delay reports.</p>
+          <div class="grid three">
+            <article class="card mint">
+              <h3>Exact user problem</h3>
+              <p>A driver cannot wait until arrival to learn that a truck stop is full, unsafe-feeling, or followed by a delayed weigh station. They need actionable route-based awareness while there is still time to choose another stop.</p>
+            </article>
+            <article class="card sky">
+              <h3>Simplest flow</h3>
+              <p>Plan route, check next useful stops and stations, show 1 to 3 alert cards, let driver show alternatives, set reminder, or confirm after arrival/pass-through.</p>
+            </article>
+            <article class="card yellow">
+              <h3>Product rule</h3>
+              <p>Do not overwhelm the driver. Road Intel should reduce uncertainty, not create a second dispatch console inside the cab.</p>
+            </article>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Automatic</th><th>Driver controls manually</th><th>Always visible</th><th>Hidden until needed</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>Fetch alerts after route calculation, score confidence, mark stale data, rank alerts, suppress low-value noise.</td>
+                  <td>Show alternatives, choose a different stop, set weigh station reminder, submit confirmations, dismiss non-critical cards.</td>
+                  <td>Alert type, distance/location, source, last updated, confidence, severity, immediate driver action.</td>
+                  <td>Raw API payloads, detailed incident lists, schema details, source conflict history, advanced confidence math.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="current-codebase" data-search="current codebase supports swiftui here mapbox firebase swiftdata plantrip navigation map fuel nearby trip services routes data models">
+          <h2>Current Codebase</h2>
+          <p class="lead">Based on <code>CODEBASE_OVERVIEW.md</code>, TruckLoop already has the right native iOS foundation for Road Intel. The missing piece is a backend intelligence service and a thin iOS feature module that consumes it.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Existing support</th><th>Why it matters for Road Intel</th><th>Review before coding</th></tr></thead>
+              <tbody>
+                <tr><td>HERE truck routing via <code>HereRoutingService</code></td><td>Provides the authoritative route and truck profile context.</td><td><code>Sources/Core/Services/HereRoutingService.swift</code>, <code>HereRouteResult</code></td></tr>
+                <tr><td>Plan trip lifecycle via <code>PlanTripViewModel</code></td><td>Natural trigger point after route calculation and before route preview/navigation.</td><td><code>Sources/Features/PlanTrip/Presentation/ViewModels/</code></td></tr>
+                <tr><td>SwiftUI map shell and sheet slot</td><td>Road Intel can appear as route preview cards or a map sheet without a new navigation model.</td><td><code>MapView</code>, <code>MapSheetViewModel</code>, route preview views</td></tr>
+                <tr><td>Trip persistence in SwiftData</td><td>Cached alerts can attach to a planned or active trip for offline recall.</td><td><code>TripModel</code>, <code>TripLocalDataSource</code>, <code>TripRemoteDataSource</code></td></tr>
+                <tr><td>Connectivity service</td><td>Live calls can be gated, with stale cached data shown safely offline.</td><td><code>ConnectivityService</code>, <code>ConnectivityViewModel</code></td></tr>
+                <tr><td>NetworkClient with Firebase token injection</td><td>Road Intel API calls should use the existing authenticated networking path.</td><td><code>Sources/Core/Network/NetworkClient.swift</code></td></tr>
+                <tr><td>Nearby bounds and POI patterns</td><td>Existing spatial UI patterns can guide parking and station markers.</td><td><code>NearbyBoundsViewModel</code>, <code>PoiMarkerLayer</code>, <code>NearbyPoiViewModel</code></td></tr>
+                <tr><td>Fuel and route preview patterns</td><td>Road Intel cards should feel like existing trip planning, not a bolted-on overlay.</td><td><code>FuelPlanView</code>, <code>RoutePreviewView</code>, shared card components</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout warn"><strong>Constraint:</strong> the current overview describes a native iOS app, not an existing backend server. Do not implement WZDx, TPIMS, CrimeoMeter, or confidence scoring directly in the iOS app. The app should call a backend endpoint and cache the response.</div>
+        </section>
+
+        <section id="fit" data-search="where implementation plan fits frontend backend shared utilities feature modules clean architecture service locator dependency injection">
+          <h2>Natural Fit</h2>
+          <p>The feature fits best as a new feature-sliced module plus a standalone backend service.</p>
+          <div class="grid two">
+            <article class="card">
+              <h3>iOS feature module</h3>
+              <pre><code>Sources/Features/RoadIntel/
+  Data/
+    DataSources/RoadIntelRemoteDataSource.swift
+    Models/RoadIntelAlertDTO.swift
+    Repositories/DefaultRoadIntelRepository.swift
+  Domain/
+    Entities/RoadIntelAlert.swift
+    Repositories/RoadIntelRepository.swift
+    UseCases/GetRoadIntelForRouteUseCase.swift
+    UseCases/SubmitRoadIntelConfirmationUseCase.swift
+  Presentation/
+    ViewModels/RoadIntelViewModel.swift
+    Views/RoadIntelSheet.swift
+    Components/RoadIntelCard.swift
+  DI/
+    RoadIntelDependencies.swift</code></pre>
+            </article>
+            <article class="card">
+              <h3>Backend service</h3>
+              <pre><code>DynamicRoadIntelligenceService
+  POST /api/road-intel/route
+  POST /api/road-intel/confirm
+  providers/
+    ParkingAvailabilityProvider
+    SafetyRiskProvider
+    WeighStationProvider
+  jobs/
+    SyncTpimsParkingJob
+    RefreshCrimeoMeterRiskJob
+    RefreshStaticWeighStationsJob
+  db/
+    Postgres + PostGIS</code></pre>
+            </article>
+          </div>
+          <div class="flow">
+            <div><span>1</span><strong><code>PlanTripViewModel</code> calculates HERE route.</strong></div>
+            <div><span>2</span><strong><code>RoadIntelService</code> posts route polyline and planned stops to backend.</strong></div>
+            <div><span>3</span><strong>Backend returns normalized <code>RoadIntelAlert[]</code>.</strong></div>
+            <div><span>4</span><strong><code>RoadIntelViewModel</code> publishes cards and caches alerts on the trip.</strong></div>
+            <div><span>5</span><strong><code>RoadIntelCard</code> appears in route preview, trip detail, and active map sheet.</strong></div>
+          </div>
+        </section>
+
+        <section id="scope" data-search="necessary version 1 optional future too complex first release WZDx bridge HAAS Drivewyze PrePass">
+          <h2>Required vs Later</h2>
+          <p class="lead">The implementation guide contains a large future safety system. V1.0 should ship the smallest useful Road Intel feature: parking, safety, weigh station reports, and driver confirmation basics.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Must be in V1.0</th><th>Why</th><th>Keep out of V1.0</th></tr></thead>
+              <tbody>
+                <tr><td>One backend route endpoint</td><td>Keeps iOS simple and centralizes API keys, caching, scoring, and source errors.</td><td>Multiple source-specific iOS clients.</td></tr>
+                <tr><td>Mock alerts first</td><td>Proves UX, API contract, caching, and testability before vendor work.</td><td>Waiting for every external API before UI work.</td></tr>
+                <tr><td>HERE route polyline input</td><td>Road Intel must be route-based, not a generic nearby list.</td><td>Rebuilding navigation or replacing HERE.</td></tr>
+                <tr><td>Static parking and weigh station locations</td><td>Gives useful route context even before live coverage is complete.</td><td>Nationwide live official weigh-station status claims.</td></tr>
+                <tr><td>TPIMS parking where available</td><td>Official parking data is the clearest high-value V1 source.</td><td>Guaranteed parking language.</td></tr>
+                <tr><td>CrimeoMeter or equivalent safety scoring</td><td>Provides risk context near planned stops.</td><td>Inflammatory or deterministic safety claims.</td></tr>
+                <tr><td>Driver confirmations</td><td>Builds proprietary freshness and fills coverage gaps.</td><td>Letting one driver override official or provider data.</td></tr>
+                <tr><td>Stale/offline handling</td><td>Prevents dangerous confusion when data is missing or old.</td><td>Showing old data as current.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="grid two">
+            <article class="card rose">
+              <h3>Future-facing, too complex for first release</h3>
+              <ul>
+                <li>WZDx work-zone rerouting and device-feed validation.</li>
+                <li>State 511 incident and winter-road ingestion.</li>
+                <li>Bridge clearance authority engine and FHWA/NBI QA.</li>
+                <li>HERE reroute automation from detected closures.</li>
+                <li>Drivewyze or PrePass bypass instructions.</li>
+                <li>HAAS Alert Safety Cloud.</li>
+                <li>Driver reputation scoring beyond simple trust thresholds.</li>
+              </ul>
+            </article>
+            <article class="card mint">
+              <h3>V1.0 decision</h3>
+              <p>Do not block or reroute a truck in V1.0 based on Road Intel. V1.0 is advisory: parking awareness, safety caution, weigh station reports, reminders, and confirmations. HERE remains the routing authority.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="analysis-plan" data-search="how analyze codebase before implementation files components services routes APIs data models constraints assumptions validate">
+          <h2>Analysis Plan Before Coding</h2>
+          <p class="lead">Before implementation decisions, inspect the real Swift project, not only the overview. Confirm actual file names, dependency registration patterns, route-preview UI, and persistence models.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Review area</th><th>Files and symbols to inspect</th><th>Decision it informs</th></tr></thead>
+              <tbody>
+                <tr><td>Dependency setup</td><td><code>ServiceLocator.setup()</code>, feature DI files</td><td>Where to register <code>RoadIntelService</code>, repository, and view model factory.</td></tr>
+                <tr><td>Route lifecycle</td><td><code>PlanTripViewModel</code>, <code>RoutePreviewView</code>, <code>NavigationViewModel</code></td><td>Whether alerts load before preview, after preview, or after Start Navigation.</td></tr>
+                <tr><td>HERE model</td><td><code>TruckRouteRequest</code>, <code>HereRouteResult</code>, truck profile conversion</td><td>Which route shape, duration, distance, and truck dimensions are sent to backend.</td></tr>
+                <tr><td>Map overlay and sheets</td><td><code>MapView</code>, <code>MapSheetViewModel</code>, marker layers</td><td>How Road Intel appears on map without fighting navigation UI.</td></tr>
+                <tr><td>Trip storage</td><td><code>TripModel</code>, <code>Trip</code>, <code>TripLocalDataSource</code></td><td>Whether to store alerts as JSON payload, child SwiftData model, or remote-only cache.</td></tr>
+                <tr><td>Networking</td><td><code>NetworkClient</code>, remote data source conventions, error mapping</td><td>How API errors become <code>DataState.failure</code> without losing cached alerts.</td></tr>
+                <tr><td>Theme and components</td><td><code>Core/Components</code>, <code>AppColors</code>, <code>AppFonts</code></td><td>How cards, severity badges, and timestamps match existing UI.</td></tr>
+                <tr><td>Notifications and prompts</td><td><code>NotificationsView</code>, app preferences, location permissions</td><td>Whether weigh station reminders use local notification, in-app banner, or both.</td></tr>
+                <tr><td>Backend ownership</td><td>API base URL config, secrets, Firebase auth validation</td><td>Where keys live and how the service verifies drivers.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout warn"><strong>Assumptions to validate:</strong> backend exists or can be added, HERE route polyline is available in a format the backend can decode, planned stops are known before request time, static weigh station data can be licensed/loaded, TPIMS coverage exists for launch corridors, CrimeoMeter terms allow in-app safety scoring, and product approves advisory safety language.</div>
+        </section>
+
+        <section id="ux" data-search="seamless truck driver bolted on safety critical visible information hidden user flow automatic manual">
+          <h2>Driver Experience</h2>
+          <p class="lead">The feature feels seamless when it appears exactly where the driver already makes trip decisions: route preview, stop selection, active navigation reminders, and post-pass confirmations.</p>
+          <div class="grid three">
+            <article class="card">
+              <h3>Route preview</h3>
+              <p>Show the top 1 to 3 Road Intel cards under route options: parking availability, safety note near selected stop, next weigh station report.</p>
+            </article>
+            <article class="card">
+              <h3>Active trip</h3>
+              <p>Only interrupt for high-value alerts. Use a compact map sheet or banner with distance, action, and source freshness.</p>
+            </article>
+            <article class="card">
+              <h3>After passing</h3>
+              <p>Ask for confirmation only after arrival or after leaving a weigh station geofence. Do not prompt during complex driving moments.</p>
+            </article>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Good copy</th><th>Bad copy</th><th>Reason</th></tr></thead>
+              <tbody>
+                <tr><td>Parking limited ahead. 3 spaces reported 4 min ago.</td><td>Guaranteed parking.</td><td>Availability changes quickly.</td></tr>
+                <tr><td>Safety caution near this stop. Higher theft reports nearby.</td><td>Dangerous neighborhood.</td><td>Neutral, advisory, non-inflammatory.</td></tr>
+                <tr><td>Weigh station ahead. Drivers report 15-30 min delay.</td><td>Bypass approved.</td><td>Legal bypass requires official provider instruction.</td></tr>
+                <tr><td>Status unknown. Plan to stop if required.</td><td>Probably closed.</td><td>Missing data must not become guessed certainty.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="api-sources" data-search="api data source access signup billing approval key generation endpoints sdk feeds parameters response fields cache refresh fallback">
+          <h2>APIs And Access</h2>
+          <p class="lead">V1.0 requires HERE route context, TPIMS where available, CrimeoMeter or equivalent safety data, static weigh station data, and TruckLoop driver confirmations. WZDx and 511 are documented for future phases, not V1.0 blocking work.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Source</th><th>Access steps</th><th>Endpoints or feeds</th><th>Fields that matter</th><th>V1.0 status</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>HERE Routing API / SDK</td>
+                  <td>Already integrated. Confirm API key, app permissions, truck-route request, and notice handling.</td>
+                  <td><code>/v8/routes</code> or HERE iOS SDK equivalent. Request route geometry/polyline and notices.</td>
+                  <td><code>transportMode=truck</code>, vehicle dimensions/weight, route polyline, duration, distance, notices.</td>
+                  <td>Required foundation.</td>
+                </tr>
+                <tr>
+                  <td>TPIMS parking</td>
+                  <td>State-by-state feed access. Some states require one-time registration for dynamic and static feed links.</td>
+                  <td>Dynamic public JSON feed and static public JSON feed.</td>
+                  <td><code>siteId</code>, <code>timeStamp</code>, <code>reportedAvailable</code>, <code>trend</code>, <code>open</code>, <code>trustData</code>, <code>capacity</code>.</td>
+                  <td>Required where coverage exists. Use mock/static fallback elsewhere.</td>
+                </tr>
+                <tr>
+                  <td>CrimeoMeter</td>
+                  <td>Request private API key through CrimeoMeter contact/API key flow. Confirm pricing and commercial app terms.</td>
+                  <td><code>/v2/crime-incidents?lat={latitude}&lon={longitude}&datetime_ini={...}&datetime_end={...}&distance={...}</code>; Crime Stats API if licensed.</td>
+                  <td>Incident count, offense type, source name, incident date, latitude/longitude, area crime index.</td>
+                  <td>Required if safety scoring ships in V1.0.</td>
+                </tr>
+                <tr>
+                  <td>Static weigh station data</td>
+                  <td>Acquire state DOT/public datasets or licensed commercial station master. Validate commercial-use rights.</td>
+                  <td>Backend import, not necessarily a live API.</td>
+                  <td>Name, highway, direction, mile marker, lat/lon, geofence, static hours, source.</td>
+                  <td>Required for weigh station awareness.</td>
+                </tr>
+                <tr>
+                  <td>TruckLoop driver confirmations</td>
+                  <td>Internal API. Requires Firebase-authenticated driver ID and GPS/geofence validation.</td>
+                  <td><code>POST /api/road-intel/confirm</code>.</td>
+                  <td>Driver ID, location/event ID, confirmation type, status, lat/lon, speed, timestamp.</td>
+                  <td>Required for proprietary freshness.</td>
+                </tr>
+                <tr>
+                  <td>WZDx Feed Registry</td>
+                  <td>Public registry. Some listed agency feeds need their own API keys.</td>
+                  <td>Registry API/CSV from USDOT ITS DataHub.</td>
+                  <td>Feed URL, owner agency, state, version, format, authentication notes.</td>
+                  <td>Future Phase 2 for closures/work zones.</td>
+                </tr>
+                <tr>
+                  <td>511NY, Iowa 511, 511 SF Bay</td>
+                  <td>511NY needs developer account/key. Iowa has public feeds plus request forms for XML feeds. 511 SF Bay requires API key.</td>
+                  <td>Events, winter conditions, WZDx, traffic incidents.</td>
+                  <td>Event ID, roadway, direction, severity, status, timestamps, geometry.</td>
+                  <td>Future Phase 2 unless product expands V1.</td>
+                </tr>
+                <tr>
+                  <td>Drivewyze / PrePass</td>
+                  <td>Commercial partnership, private docs, legal approval.</td>
+                  <td>Provider-defined.</td>
+                  <td>Bypass eligibility, instruction, action taken, site status.</td>
+                  <td>Future. No V1 bypass claims.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout must"><strong>Cache policy:</strong> TPIMS 2-5 minutes and stale after 10 minutes; CrimeoMeter 24 hours; driver parking 30 minutes; driver weigh station reports stale after 30 minutes; static station locations 30 days; route response cache tied to trip until route changes or data expires.</div>
+          <div class="callout warn"><strong>Failure policy:</strong> if one provider fails, return partial alerts from other providers. If all providers fail, return a successful response with <code>alerts: []</code>, <code>status: degraded</code>, and a driver-safe message only if cached alerts are unavailable.</div>
+        </section>
+
+        <section id="data-contract" data-search="request parameters response fields data models API contract cache stale errors missing fallback">
+          <h2>Data Contract</h2>
+          <pre><code>POST /api/road-intel/route
+
+{
+  "driver_id": "uuid",
+  "route_id": "uuid",
+  "route_polyline": "HERE flexible polyline or encoded route shape",
+  "current_location": { "lat": 0.0, "lon": 0.0 },
+  "planned_stops": [
+    { "id": "uuid", "name": "Truck Stop Name", "lat": 0.0, "lon": 0.0 }
+  ],
+  "truck_profile": {
+    "height_ft": 13.5,
+    "weight_lbs": 80000,
+    "hazmat": false
+  }
+}</code></pre>
+          <pre><code>{
+  "route_id": "uuid",
+  "generated_at": "2026-05-17T12:30:00Z",
+  "status": "ok | degraded | cached",
+  "alerts": [
+    {
+      "id": "uuid",
+      "type": "parking | safety | weigh_station",
+      "title": "Parking limited ahead",
+      "message": "3 spaces reported available. Updated 4 minutes ago.",
+      "severity": "info | warning | high",
+      "confidence": "low | medium | high",
+      "source": "TPIMS | CrimeoMeter | TruckLoop drivers",
+      "source_timestamp": "2026-05-17T12:26:00Z",
+      "expires_at": "2026-05-17T12:36:00Z",
+      "location": {
+        "id": "uuid",
+        "name": "I-80 Rest Area Eastbound",
+        "lat": 41.0,
+        "lon": -91.0,
+        "highway": "I-80",
+        "direction": "eastbound"
+      },
+      "driver_confirmation": {
+        "confirmed_count": 2,
+        "last_confirmed_at": "2026-05-17T12:20:00Z",
+        "status": "confirmed | disputed | no_recent_confirmation"
+      },
+      "actions": [
+        { "label": "Show alternatives", "action": "show_alternatives" }
+      ]
+    }
+  ]
+}</code></pre>
+        </section>
+
+        <section id="technical-structure" data-search="frontend backend shared utilities state management services repositories view models data flow">
+          <h2>Technical Structure</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Layer</th><th>Belongs there</th><th>Does not belong there</th></tr></thead>
+              <tbody>
+                <tr><td>Frontend iOS</td><td>Trigger request, display cards, cache per trip, collect confirmations, handle offline/stale UI.</td><td>Vendor API keys, raw TPIMS/CrimeoMeter clients, PostGIS, source scoring internals.</td></tr>
+                <tr><td>Backend</td><td>Provider ingestion, API keys, geospatial corridor matching, confidence scoring, normalization, fallback composition.</td><td>SwiftUI copy layout decisions or Mapbox rendering.</td></tr>
+                <tr><td>Shared utilities</td><td>Date freshness formatting, confidence label mapping, severity enum mapping, route request DTOs.</td><td>Business rules that require secrets or database access.</td></tr>
+                <tr><td>Persistence</td><td>Last route alerts, confirmation queue, expiration timestamps, trip association.</td><td>Permanent safety claims or raw crime detail shown in UI.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <pre><code>enum RoadIntelType: String, Codable {
+  case parking
+  case safety
+  case weighStation = "weigh_station"
+}
+
+enum RoadIntelSeverity: String, Codable {
+  case info
+  case warning
+  case high
+}
+
+struct RoadIntelAlert: Codable, Identifiable {
+  let id: String
+  let type: RoadIntelType
+  let title: String
+  let message: String
+  let severity: RoadIntelSeverity
+  let confidence: String
+  let source: String
+  let sourceTimestamp: Date?
+  let expiresAt: Date?
+  let location: RoadIntelLocation
+  let driverConfirmation: RoadIntelConfirmation?
+  let actions: [RoadIntelAction]
+}</code></pre>
+        </section>
+
+        <section id="state-flow" data-search="state management data flow api request ui display cache offline loading errors">
+          <h2>State And Flow</h2>
+          <p>Use the codebase's existing MVVM pattern. Make <code>RoadIntelViewModel</code> an <code>@Observable</code> feature-scoped view model for the active route/trip. Use <code>DataState&lt;[RoadIntelAlert]&gt;</code> for loading and error state, but keep a separate <code>cachedAlerts</code> array so stale usable data is not erased by a network error.</p>
+          <div class="flow">
+            <div><span>1</span><strong>HERE route succeeds and returns route shape.</strong></div>
+            <div><span>2</span><strong>View model checks connectivity and cached alert freshness.</strong></div>
+            <div><span>3</span><strong>Remote data source posts route, planned stops, current location, and truck context.</strong></div>
+            <div><span>4</span><strong>Repository maps DTOs to domain entities and stores response on trip.</strong></div>
+            <div><span>5</span><strong>UI ranks cards by severity, distance, and relevance.</strong></div>
+            <div><span>6</span><strong>Driver action triggers alternatives, reminder, confirmation, or dismiss.</strong></div>
+          </div>
+        </section>
+
+        <section id="testing" data-search="test edge cases failure modes confuse endanger acceptance criteria">
+          <h2>Testing</h2>
+          <p class="lead">The riskiest failures are stale data shown as current, legal bypass copy shown without authority, and too many alerts during driving.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Test area</th><th>Edge cases</th><th>Acceptance criteria</th></tr></thead>
+              <tbody>
+                <tr><td>API contract</td><td>Empty alerts, partial provider failure, malformed route polyline, missing planned stops.</td><td>Endpoint returns valid schema with <code>status</code>; app does not crash.</td></tr>
+                <tr><td>Parking</td><td>0 spaces, "Low" instead of numeric value, <code>open=false</code>, <code>trustData=false</code>, feed older than 10 min.</td><td>Card says full/limited/stale accurately and never guarantees availability.</td></tr>
+                <tr><td>Safety</td><td>High crime score but no driver reports, old incidents only, sensitive incident categories.</td><td>Neutral safety copy; raw incident detail hidden; medium/high only displayed.</td></tr>
+                <tr><td>Weigh station</td><td>Conflicting driver reports, no recent reports, driver moving too fast to confirm, station on opposite direction.</td><td>No bypass claim; direction filtered; confirmation rejected when invalid.</td></tr>
+                <tr><td>Offline</td><td>Route planned online then device goes offline; cached alerts expire while driving.</td><td>Expired live data becomes "status unknown"; cached cards show stale labels.</td></tr>
+                <tr><td>UI safety</td><td>Long stop names, small screen, dark mode, active navigation overlay, VoiceOver.</td><td>Text wraps cleanly, buttons remain tappable, alert source/time visible.</td></tr>
+                <tr><td>Driver prompts</td><td>Prompt fires during navigation maneuver, prompt repeats too often, geofence false positive.</td><td>Prompt only after pass/arrival; rate limited; GPS validation required.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="trucking-background" data-search="developer no trucking background concepts terminology parking weigh station HOS TPIMS safety stop confidence stale">
+          <h2>Trucking Background</h2>
+          <div class="grid two">
+            <article class="card mint">
+              <h3>Concepts to explain</h3>
+              <ul>
+                <li><strong>Truck parking:</strong> legal semi-truck parking is scarce and can affect Hours of Service compliance.</li>
+                <li><strong>Weigh station:</strong> inspection/checkpoint where trucks may need to pull in. Bypass is a legal provider instruction, not a crowd hint.</li>
+                <li><strong>Safety caution:</strong> area-level advisory based on incidents and driver reports, not a live police scanner.</li>
+                <li><strong>Stale data:</strong> data past its refresh window. It can be useful but must be labeled.</li>
+                <li><strong>Confidence:</strong> how much TruckLoop trusts the alert based on source, freshness, and confirmations.</li>
+              </ul>
+            </article>
+            <article class="card lavender">
+              <h3>Examples developers should copy</h3>
+              <ul>
+                <li>"8 spaces reported available. Official feed updated 5 minutes ago."</li>
+                <li>"Higher theft reports near this stop. Use caution overnight."</li>
+                <li>"Drivers report a 15-30 minute delay. Last confirmed 18 minutes ago."</li>
+                <li>"Status unknown. Plan to stop if required."</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <section id="doc-design" data-search="single page html css javascript sidebar navigation searchable design md visual styling tokens spacing typography layout version date May 17">
+          <h2>Document Design</h2>
+          <p class="lead">This page uses <code>DESIGN.md</code> only for visual styling: color tokens, typography scale, 8px-ish rounded surfaces, spacing, table/card treatment, and a brand-navy header. It does not use <code>DESIGN.md</code> for technical scope, API choices, or architecture decisions.</p>
+          <div class="grid three">
+            <article class="card">
+              <h3>Sidebar</h3>
+              <p>Organized from product decision to implementation details: summary, existing codebase, scope, analysis, UX, APIs, contract, structure, state, testing, trucking background, design, checklist.</p>
+            </article>
+            <article class="card">
+              <h3>Search</h3>
+              <p>Client-side search checks section text and section keywords. Non-matching sections fade to 20% opacity. Sidebar links dim but stay clickable and clear search on navigation.</p>
+            </article>
+            <article class="card">
+              <h3>Version signal</h3>
+              <p>The header clearly shows <strong>Version 1.0</strong> and <strong>May 17, 2026</strong>. The checklist also verifies that V1.0 scope is not polluted by future-phase work.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="final-checklist" data-search="checklist setup api access implementation UI caching fallback testing release readiness final review">
+          <h2>Final Checklist</h2>
+          <p class="lead">Each item includes what it verifies and how to test it. The checkbox state is saved in this browser.</p>
+
+          <div class="checklist-group" data-group="setup">
+            <h3>Setup</h3>
+            <label class="check-item"><input type="checkbox" data-check="setup-1"><span><strong>Confirm real code paths.</strong><span>How to test: open the Swift project and verify every file/symbol named in Current Codebase exists or update the implementation map.</span></span></label>
+            <label class="check-item"><input type="checkbox" data-check="setup-2"><span><strong>Define backend ownership and base URL config.</strong><span>How to test: app can switch dev/staging/prod Road Intel API URLs without hard-coded secrets.</span></span></label>
+          </div>
+
+          <div class="checklist-group" data-group="api">
+            <h3>API Access</h3>
+            <label class="check-item"><input type="checkbox" data-check="api-1"><span><strong>Validate TPIMS launch coverage.</strong><span>How to test: load dynamic and static feeds for the chosen launch corridor; confirm <code>siteId</code> joins across both feeds.</span></span></label>
+            <label class="check-item"><input type="checkbox" data-check="api-2"><span><strong>Obtain CrimeoMeter key and terms approval.</strong><span>How to test: backend can query a planned stop and cache a risk response without exposing the key to iOS.</span></span></label>
+            <label class="check-item"><input type="checkbox" data-check="api-3"><span><strong>Load static weigh station master data.</strong><span>How to test: route corridor query returns only stations in the correct highway direction.</span></span></label>
+          </div>
+
+          <div class="checklist-group" data-group="implementation">
+            <h3>Implementation</h3>
+            <label class="check-item"><input type="checkbox" data-check="impl-1"><span><strong>Build mock endpoint first.</strong><span>How to test: iOS renders parking, safety, and weigh station cards before external providers are connected.</span></span></label>
+            <label class="check-item"><input type="checkbox" data-check="impl-2"><span><strong>Connect route lifecycle.</strong><span>How to test: route preview triggers Road Intel once per selected route and cancels stale requests when route changes.</span></span></label>
+            <label class="check-item"><input type="checkbox" data-check="impl-3"><span><strong>Persist alerts per trip.</strong><span>How to test: relaunch app offline and confirm cached alerts appear with stale or cached labels.</span></span></label>
+          </div>
+
+          <div class="checklist-group" data-group="ui">
+            <h3>UI</h3>
+            <label class="check-item"><input type="checkbox" data-check="ui-1"><span><strong>Use one <code>RoadIntelCard</code>.</strong><span>How to test: all three alert types render through one component with icon/title/message/source/confidence/action.</span></span></label>
+            <label class="check-item"><input type="checkbox" data-check="ui-2"><span><strong>Keep safety-critical details visible.</strong><span>How to test: every card shows source, last updated, confidence, and driver action on small screens.</span></span></label>
+            <label class="check-item"><input type="checkbox" data-check="ui-3"><span><strong>Block unsafe copy.</strong><span>How to test: snapshot strings contain no "guaranteed," "bypass approved," "dangerous area," or "safe route."</span></span></label>
+          </div>
+
+          <div class="checklist-group" data-group="caching">
+            <h3>Caching</h3>
+            <label class="check-item"><input type="checkbox" data-check="cache-1"><span><strong>Apply provider TTLs.</strong><span>How to test: TPIMS older than 10 minutes and weigh reports older than 30 minutes display stale/unknown labels.</span></span></label>
+            <label class="check-item"><input type="checkbox" data-check="cache-2"><span><strong>Never erase stale data silently.</strong><span>How to test: backend failure preserves cached alerts but marks response <code>cached</code> or <code>degraded</code>.</span></span></label>
+          </div>
+
+          <div class="checklist-group" data-group="fallback">
+            <h3>Fallback</h3>
+            <label class="check-item"><input type="checkbox" data-check="fallback-1"><span><strong>Handle partial provider failure.</strong><span>How to test: disable CrimeoMeter and confirm parking and weigh station alerts still return.</span></span></label>
+            <label class="check-item"><input type="checkbox" data-check="fallback-2"><span><strong>Handle offline mode.</strong><span>How to test: turn off network during active trip and verify expired live statuses become unknown.</span></span></label>
+          </div>
+
+          <div class="checklist-group" data-group="testing">
+            <h3>Testing</h3>
+            <label class="check-item"><input type="checkbox" data-check="test-1"><span><strong>Run unit tests for scoring and stale logic.</strong><span>How to test: fixtures cover full, limited, stale, disputed, and missing-source alerts.</span></span></label>
+            <label class="check-item"><input type="checkbox" data-check="test-2"><span><strong>Run UI tests on route preview and active map.</strong><span>How to test: cards fit on small screens, dark mode, dynamic type, and active navigation state.</span></span></label>
+            <label class="check-item"><input type="checkbox" data-check="test-3"><span><strong>Run geofence confirmation tests.</strong><span>How to test: confirmation is accepted only after arrival/pass-through and rejected at invalid speed/location.</span></span></label>
+          </div>
+
+          <div class="checklist-group" data-group="release">
+            <h3>Release Readiness</h3>
+            <label class="check-item"><input type="checkbox" data-check="release-1"><span><strong>Verify V1.0 scope boundaries.</strong><span>How to test: no Drivewyze/PrePass bypass copy, no WZDx reroute automation, no bridge-clearance hard-block claims in V1.0.</span></span></label>
+            <label class="check-item"><input type="checkbox" data-check="release-2"><span><strong>Final documentation review.</strong><span>How to test: a developer can find API setup, files to inspect, data contract, fallback behavior, UI copy, tests, and release criteria using search.</span></span></label>
+          </div>
+
+          <div class="footer-actions">
+            <button id="clearChecks" class="secondary" type="button">Clear checklist</button>
+            <span class="small" id="checkProgress">0 of 0 complete</span>
+          </div>
+        </section>
+
+        <section id="source-notes" data-search="sources references official docs HERE TPIMS CrimeoMeter WZDx 511">
+          <h2>Source Notes</h2>
+          <p class="lead">External API details were checked against primary documentation on May 17, 2026.</p>
+          <ul>
+            <li><a href="https://docs.here.com/routing/docs/routing-intro" target="_blank" rel="noreferrer">HERE Routing API v8 introduction</a>, <a href="https://docs.here.com/routing/docs/restrictions-and-regulations" target="_blank" rel="noreferrer">vehicle properties</a>, <a href="https://docs.here.com/routing/docs/notice" target="_blank" rel="noreferrer">notices</a>, and <a href="https://docs.here.com/routing/docs/avoid" target="_blank" rel="noreferrer">avoidance</a>.</li>
+            <li><a href="https://trucksparkhere.com/wp-content/uploads/2019/01/TPIMS_TruckParking_Data_Interface_App_Developers_V1.1.pdf" target="_blank" rel="noreferrer">TPIMS Truck Parking Data Exchange Specification v1.1</a>.</li>
+            <li><a href="https://www.crimeometer.com/crime-data-api" target="_blank" rel="noreferrer">CrimeoMeter Crime Data API</a>.</li>
+            <li><a href="https://catalog.data.gov/dataset/work-zone-data-exchange-wzdx-feed-registry" target="_blank" rel="noreferrer">USDOT WZDx Feed Registry</a>.</li>
+            <li><a href="https://www.511ny.org/developers/help" target="_blank" rel="noreferrer">511NY API documentation</a>, <a href="https://iowadot.gov/travel-tools/iowa-511/511-data-feeds" target="_blank" rel="noreferrer">Iowa 511 data feeds</a>, and <a href="https://511.org/about/faq/open-data" target="_blank" rel="noreferrer">511 SF Bay Open Data FAQ</a>.</li>
+          </ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const search = document.getElementById("docSearch");
+    const sections = [...document.querySelectorAll("main section")];
+    const navLinks = [...document.querySelectorAll("#sidebarNav a")];
+    const checks = [...document.querySelectorAll("input[type='checkbox'][data-check]")];
+    const progress = document.getElementById("checkProgress");
+
+    const normalize = (value) => value.toLowerCase().replace(/\s+/g, " ").trim();
+
+    function applySearch() {
+      const query = normalize(search.value);
+      sections.forEach((section) => {
+        const haystack = normalize(section.textContent + " " + (section.dataset.search || ""));
+        const match = !query || haystack.includes(query);
+        section.classList.toggle("search-muted", !match);
+      });
+      navLinks.forEach((link) => {
+        const id = link.getAttribute("href").slice(1);
+        const section = document.getElementById(id);
+        link.classList.toggle("dimmed", section?.classList.contains("search-muted"));
+      });
+    }
+
+    let searchTimer;
+    search.addEventListener("input", () => {
+      window.clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(applySearch, 150);
+    });
+
+    navLinks.forEach((link) => {
+      link.addEventListener("click", () => {
+        search.value = "";
+        applySearch();
+      });
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!visible) return;
+      navLinks.forEach((link) => {
+        link.classList.toggle("active", link.getAttribute("href") === "#" + visible.target.id);
+      });
+    }, { rootMargin: "-20% 0px -60% 0px", threshold: [0.1, 0.4, 0.8] });
+
+    sections.forEach((section) => observer.observe(section));
+
+    function updateProgress() {
+      const done = checks.filter((check) => check.checked).length;
+      progress.textContent = done + " of " + checks.length + " complete";
+    }
+
+    checks.forEach((check) => {
+      check.checked = localStorage.getItem("roadIntelV1Check:" + check.dataset.check) === "true";
+      check.addEventListener("change", () => {
+        localStorage.setItem("roadIntelV1Check:" + check.dataset.check, String(check.checked));
+        updateProgress();
+      });
+    });
+
+    document.getElementById("clearChecks").addEventListener("click", () => {
+      checks.forEach((check) => {
+        check.checked = false;
+        localStorage.removeItem("roadIntelV1Check:" + check.dataset.check);
+      });
+      updateProgress();
+    });
+
+    updateProgress();
+  </script>
+</body>
+</html>
